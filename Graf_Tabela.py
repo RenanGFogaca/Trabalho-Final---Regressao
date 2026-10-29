@@ -9,8 +9,11 @@ import seaborn as sns
 from scipy import stats
 
 
-PASTA_OUTPUT = "D:/Users/Renan/Documents/Codigos/Img"
-os.makedirs(PASTA_OUTPUT, exist_ok=True)
+PASTA_BASE = "D:\\Users\\Renan\\Documents\\Codigos\\Trabalho Final - Regressao"
+PASTA_IMAGENS = os.path.join(PASTA_BASE, "Imagens")
+PASTA_TABELAS = os.path.join(PASTA_BASE, "Tabelas")
+os.makedirs(PASTA_IMAGENS, exist_ok=True)
+os.makedirs(PASTA_TABELAS, exist_ok=True)
 
 # Configuração estética para artigos científicos
 plt.style.use('seaborn-v0_8-whitegrid')
@@ -49,7 +52,7 @@ tab_desc.index = [labels_num[c] for c in tab_desc.index]
 tab_desc.columns = ['Média', 'Desv. Padrão', 'Variância', 'Mínimo', 'Mediana', 'Máximo', 'Assimetria', 'Curtose']
 
 tab_desc.to_latex(
-    f"{PASTA_OUTPUT}/tabela_descritiva.tex",
+    f"{PASTA_TABELAS}/tabela_descritiva.tex",
     float_format="%.2f",
     caption="Estatísticas descritivas das variáveis quantitativas da base agregada.",
     label="tab:descritiva"
@@ -65,7 +68,7 @@ disp_regiao['RAZAO_DISP'] = disp_regiao['VAR_Y'] / disp_regiao['MEDIA_Y']
 disp_regiao.columns = ['Mesorregião', '$n$', 'Média $\\bar{y}$', 'Variância $s^2$', 'Razão $s^2 / \\bar{y}$']
 
 disp_regiao.to_latex(
-    f"{PASTA_OUTPUT}/tabela_superdispersao.tex",
+    f"{PASTA_TABELAS}/tabela_superdispersao.tex",
     index=False,
     float_format="%.2f",
     caption="Diagnóstico de superdispersão amostral da variável resposta $Y$ por mesorregião.",
@@ -94,7 +97,7 @@ axes[2].set_xlabel("Multas por 10.000 Habitantes")
 axes[2].set_ylabel("")
 
 plt.tight_layout()
-plt.savefig(f"{PASTA_OUTPUT}/fig1_distribuicao_resposta.png", dpi=300)
+plt.savefig(f"{PASTA_IMAGENS}/fig1_distribuicao_resposta.png", dpi=300)
 plt.close()
 
 # Figura 2: Justificativa do Offset
@@ -113,7 +116,7 @@ axes[1].set_xlabel("Média de Multas / 10k Habitantes")
 axes[1].set_ylabel("")
 
 plt.tight_layout()
-plt.savefig(f"{PASTA_OUTPUT}/fig2_offset_justificativa.png", dpi=300)
+plt.savefig(f"{PASTA_IMAGENS}/fig2_offset_justificativa.png", dpi=300)
 plt.close()
 
 # Figura 3: Relações Bivariadas
@@ -143,7 +146,7 @@ axes[2].set_xlabel("Proporção de Utilitários e Pesados")
 axes[2].set_ylabel("")
 
 plt.tight_layout()
-plt.savefig(f"{PASTA_OUTPUT}/fig3_relacoes_bivariadas.png", dpi=300)
+plt.savefig(f"{PASTA_IMAGENS}/fig3_relacoes_bivariadas.png", dpi=300)
 plt.close()
 
 # Figura 4: Heterogeneidade Espaço-Temporal
@@ -162,7 +165,7 @@ axes[1].set_ylabel("Taxa por 10k Hab.")
 axes[1].legend(title="Ano", loc='upper right')
 
 plt.tight_layout()
-plt.savefig(f"{PASTA_OUTPUT}/fig4_espaco_tempo.png", dpi=300)
+plt.savefig(f"{PASTA_IMAGENS}/fig4_espaco_tempo.png", dpi=300)
 plt.close()
 
 # Figura 5: Matriz de Correlação
@@ -180,14 +183,15 @@ sns.heatmap(
 )
 plt.title("Matriz de Correlação Linear entre as Covariáveis")
 plt.tight_layout()
-plt.savefig(f"{PASTA_OUTPUT}/fig5_matriz_correlacao.png", dpi=300)
+plt.savefig(f"{PASTA_IMAGENS}/fig5_matriz_correlacao.png", dpi=300)
 plt.close()
 
 print("\n" + "=" * 65)
 print("PIPELINE CONCLUÍDO COM SUCESSO!")
-print(f"Arquivos gerados na pasta '{PASTA_OUTPUT}/':")
+print(f"Tabelas geradas em '{PASTA_TABELAS}/':")
 print("  - tabela_descritiva.tex")
 print("  - tabela_superdispersao.tex")
+print(f"Imagens geradas em '{PASTA_IMAGENS}/':")
 print("  - fig1_distribuicao_resposta.png")
 print("  - fig2_offset_justificativa.png")
 print("  - fig3_relacoes_bivariadas.png")
