@@ -1,0 +1,3 @@
+Dados/*.csv
+__pycache__/
+Dados/df_detran.csv
