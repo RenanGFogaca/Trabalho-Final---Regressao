@@ -7,9 +7,9 @@ Com base nos diagnósticos estatísticos efetuados na Análise Exploratória de 
     \[
         \log(\mu_i) = \log(N_i) + \eta_i = \log(N_i) + \mathbf{x}_i^\top \boldsymbol{\beta}
     \]
-    \item \textbf{Componente Sistemático:} O preditor linear $\eta_i$ incorpora a proporção de veículos com placas de outras unidades federativas ($\text{PROP\_OUTRA\_UF}_i$), o percentual de veículos utilitários/pesados ($\text{PROP\_UTILITARIOS}_i$) e efeitos fixos regionais por mesorregião paulista para capturar heterogeneidade espacial não observada:
+    \item \textbf{Componente Sistemático:} O preditor linear $\eta_i$ incorpora a proporção de veículos com placas de outras unidades federativas ($\text{PROP\_OUTRA\_UF}_i$), o percentual de veículos utilitários/pesados ($\text{PROP\_UTILITARIOS}_i$), o percentual de motocicletas ($\text{PROP\_MOTOS}_i$) e efeitos fixos regionais por mesorregião paulista para capturar heterogeneidade espacial não observada:
     \[
-        \eta_i = \beta_0 + \beta_1 \text{PROP\_OUTRA\_UF}_i + \beta_2 \text{PROP\_UTILITARIOS}_i + \sum_{k=2}^{K} \gamma_k \mathbb{I}(\text{Mesorregi\~ao}_i = k)
+        \eta_i = \beta_0 + \beta_1 \text{PROP\_OUTRA\_UF}_i + \beta_2 \text{PROP\_UTILITARIOS}_i + \beta_3 \text{PROP\_MOTOS}_i + \sum_{k=2}^{K} \gamma_k \mathbb{I}(\text{Mesorregi\~ao}_i = k)
     \]
-    \item \textbf{Função de Ligação:} Utiliza-se a ligação canônica $\log(\cdot)$, que assegura $\mu_i > 0$ em todo o domínio e permite a interpretação direta dos coeficientes na forma de Razão de Taxas de Incidência ($\text{IRR} = \exp(\beta_j)$).
+    \item \textbf{Função de Ligação:} Utiliza-se a ligação logarítmica, $g(\mu_i) = \log(\mu_i)$. Ressalta-se que ela não é a ligação canônica da Binomial Negativa: com $\alpha$ fixo, a ligação canônica é $g(\mu_i) = \log\{\alpha\mu_i / (1 + \alpha\mu_i)\}$, que restringe o preditor a $\eta_i < 0$. Sob a ligação canônica, somar $\log(N_i)$ ao preditor não torna $\mu_i$ proporcional a $N_i$, de modo que a exposição populacional não pode ser tratada como offset e o modelo deixa de descrever uma taxa. A ligação log assegura $\mu_i > 0$ em todo o domínio, incorpora a exposição como offset e permite a interpretação direta dos coeficientes na forma de Razão de Taxas de Incidência ($\text{IRR} = \exp(\beta_j)$). Como verificação, ajustou-se também o modelo com a ligação canônica, incluindo $\log(N_i)$ como covariável; a comparação por AIC e BIC é apresentada na Tabela~\ref{tab:comparacao_ligacao}.
 \end{enumerate}
