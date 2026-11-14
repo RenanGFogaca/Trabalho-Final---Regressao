@@ -142,7 +142,7 @@ fundamentacao_latex = r"""
 \subsubsection*{Fundamentação Teórica e Estrutural do MLG}
 Com base nos diagnósticos estatísticos efetuados na Análise Exploratória de Dados:
 \begin{enumerate}
-    \item \textbf{Componente Aleatório:} A variável resposta $Y_i$ consiste na contagem mensal de infrações pagas no município $i$. Dada a constatação empírica de superdispersão amostral expressiva ($\phi = \chi^2 / \text{gl} \gg 1$ e teste de Cameron \& Trivedi com $p < 0{,}05$), a distribuição de Poisson é insuficiente para acomodar a variância residual. Logo, define-se como modelo principal a distribuição Binomial Negativa (tipo NB2), cuja variância é quadrática na média: $\mathrm{Var}(Y_i) = \mu_i + \alpha \mu_i^2$, com $\alpha > 0$.
+    \item \textbf{Componente Aleatório:} A variável resposta $Y_i$ consiste na contagem mensal de infrações lavradas no município $i$. Dada a constatação empírica de superdispersão amostral expressiva ($\phi = \chi^2 / \text{gl} \gg 1$ e teste de Cameron \& Trivedi com $p < 0{,}05$), a distribuição de Poisson é insuficiente para acomodar a variância residual. Logo, define-se como modelo principal a distribuição Binomial Negativa (tipo NB2), cuja variância é quadrática na média: $\mathrm{Var}(Y_i) = \mu_i + \alpha \mu_i^2$, com $\alpha > 0$.
     \item \textbf{Offset e Padronização Populacional:} Como municípios mais populosos naturalmente acumulam maior volume absoluto de veículos autuados, a exposição é dada pela população residente $N_i$ (Censo IBGE 2022). O modelo especifica a taxa média $\lambda_i = \mu_i / N_i$. No preditor log-linear, isto equivale a introduzir o offset fixo $\log(N_i)$ com coeficiente restrito a 1:
     \[
         \log(\mu_i) = \log(N_i) + \eta_i = \log(N_i) + \mathbf{x}_i^\top \boldsymbol{\beta}

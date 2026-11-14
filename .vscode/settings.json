@@ -1,0 +1,5 @@
+{
+    // PowerShell 7.3+ passes the Python extension's doubled quotes through literally,
+    // which breaks "Run Python File" because this folder's path contains spaces.
+    "terminal.integrated.defaultProfile.windows": "Windows PowerShell"
+}

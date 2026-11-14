@@ -9,7 +9,8 @@ import seaborn as sns
 from scipy import stats
 
 
-PASTA_BASE = "D:\\Users\\Renan\\Documents\\Codigos\\Trabalho Final_-_Regressao"
+PASTA_BASE = "D:/Users/Renan/Documents/Codigos/Trabalho_Final_-_Regressao"
+PASTA_DADOS = os.path.join(PASTA_BASE, "Dados")
 PASTA_IMAGENS = os.path.join(PASTA_BASE, "Imagens")
 PASTA_TABELAS = os.path.join(PASTA_BASE, "Tabelas")
 os.makedirs(PASTA_IMAGENS, exist_ok=True)
@@ -26,8 +27,8 @@ plt.rcParams['figure.dpi'] = 300
 
 
 
-df_final = pd.read_parquet("D:/Users/Renan/Documents/Codigos/Trabalho Final - Regressao/Dados/df_final.parquet")
-df_detran = pd.read_parquet("D:/Users/Renan/Documents/Codigos/Trabalho Final - Regressao/Dados/df_detran.parquet")
+df_final = pd.read_parquet(os.path.join(PASTA_DADOS, "df_final.parquet"))
+df_detran = pd.read_parquet(os.path.join(PASTA_DADOS, "df_detran.parquet"))
 
 
 

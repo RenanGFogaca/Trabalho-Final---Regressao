@@ -1,3 +1,5 @@
 Dados/*.csv
 __pycache__/
 Dados/df_detran.csv
+Dados/**/*.csv
+Dados/**/*.zip
