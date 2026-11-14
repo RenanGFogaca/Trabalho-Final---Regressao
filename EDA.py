@@ -6,11 +6,13 @@ import statsmodels.api as sm
 import statsmodels.formula.api as smf
 from statsmodels.stats.outliers_influence import variance_inflation_factor
 
-# -----------------------------------------------------------------------------
+
 # 1. CONFIGURAÇÕES E DIRETÓRIOS
-# -----------------------------------------------------------------------------
-PATH_DADOS = "D:/Users/Renan/Documents/Codigos/Trabalho_Final_-_Regressao/Dados"
-PATH_OUTPUT = "D:/Users/Renan/Documents/Codigos/Trabalho_Final_-_Regressao/Imagens"
+
+
+PASTA_BASE = os.path.dirname(os.path.abspath(__file__))
+PATH_DADOS = os.path.join(PASTA_BASE, "Dados")
+PATH_OUTPUT = os.path.join(PASTA_BASE, "Imagens")
 
 os.makedirs(PATH_OUTPUT, exist_ok=True)
 
@@ -29,7 +31,7 @@ colunas_preditoras_num = ['PROP_OUTRA_UF', 'PROP_MOTOS', 'PROP_UTILITARIOS']
 constantes = [c for c in colunas_preditoras_num if df[c].std() == 0 or df[c].nunique() <= 1]
 
 
-# C. Proporção de Zeros na Variável Resposta Y (Multas)
+#Proporção de Zeros na Variável Resposta Y (Multas)
 n_zeros = (df['TOTAL_MULTAS'] == 0).sum()
 prop_zeros = (n_zeros / len(df)) * 100
 print(f"  -> Contagem de Zeros em Y (TOTAL_MULTAS): {n_zeros} ({prop_zeros:.2f}%)")
@@ -114,10 +116,6 @@ print(f"  -> Heterogeneidade Espacial (Mesorregião): H = {kw_regiao.statistic:.
 grupos_mes = [group['TAXA_MULTAS_10K'].values for _, group in df.groupby('MES')]
 kw_mes = stats.kruskal(*grupos_mes)
 print(f"  -> Sazonalidade Temporal (Mês): H = {kw_mes.statistic:.3f}, p-valor = {kw_mes.pvalue:.4e}")
-
-
-print("\n[ETAPA 5/5] Construção da Partição Treino-Teste sem Data Leakage...")
-
 
 
 df['PERIODO'] = df['ANO'].astype(str) + "-" + df['MES'].astype(str).str.zfill(2)

@@ -9,7 +9,8 @@ import seaborn as sns
 from scipy import stats
 
 
-PASTA_BASE = "D:/Users/Renan/Documents/Codigos/Trabalho_Final_-_Regressao"
+# Caminhos relativos à pasta do script (funciona em qualquer máquina que clonar o repositório)
+PASTA_BASE = os.path.dirname(os.path.abspath(__file__))
 PASTA_DADOS = os.path.join(PASTA_BASE, "Dados")
 PASTA_IMAGENS = os.path.join(PASTA_BASE, "Imagens")
 PASTA_TABELAS = os.path.join(PASTA_BASE, "Tabelas")
@@ -76,9 +77,7 @@ disp_regiao.to_latex(
     label="tab:superdispersao"
 )
 
-# =============================================================================
-# 7. GERAÇÃO DE FIGURAS EM ALTA RESOLUÇÃO (300 DPI)
-# =============================================================================
+
 
 # Figura 1: Distribuições da Resposta
 fig, axes = plt.subplots(1, 3, figsize=(15, 4.2))

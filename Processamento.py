@@ -9,8 +9,11 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from scipy import stats
 
+# Caminhos relativos à pasta do script (funciona em qualquer máquina que clonar o repositório)
+PASTA_BASE = os.path.dirname(os.path.abspath(__file__))
+
 # Criar pasta para salvar saídas do Overleaf
-PASTA_OUTPUT = "D:/Users/Renan/Documents/Codigos/Trabalho_Final_-_Regressao/Imagens"
+PASTA_OUTPUT = os.path.join(PASTA_BASE, "Imagens")
 os.makedirs(PASTA_OUTPUT, exist_ok=True)
 
 # Configuração estética para artigos científicos
@@ -56,38 +59,17 @@ def normalizar_nome(texto):
     return substituicoes.get(texto, texto)
 
 
-caminho_base = "D:/Users/Renan/Documents/Codigos/Trabalho_Final_-_Regressao/Dados"
-
-# CONVERSÃO DOS CSVs DE MULTAS LAVRADAS (DETRAN-SP) PARA PARQUET
-print("0/5 - Convertendo CSVs de multas lavradas para parquet...")
-
-arquivos_csv = sorted(glob.glob(f"{caminho_base}/multas_lavradas*.csv"))
-if not arquivos_csv:
-    raise FileNotFoundError(f"Nenhum arquivo multas_lavradas*.csv encontrado em {caminho_base}")
-
-# Tipos fixos para que todos os parquets tenham o mesmo schema
-TIPOS_COLUNAS = {
-    'ID_MUNICIPIO': 'int64',
-    'QTDE': 'int64',
-    'MES': 'int64',
-    'ANO': 'int64',
-    'CODIGO_INFRACAO': 'string',
-}
-
-arquivos_parquet = []
-for arq_csv in arquivos_csv:
-    arq_parquet = os.path.splitext(arq_csv)[0] + ".parquet"
-    pd.read_csv(arq_csv, dtype=TIPOS_COLUNAS).to_parquet(arq_parquet, index=False, compression="zstd")
-    arquivos_parquet.append(arq_parquet)
-
-print(f"   -> {len(arquivos_parquet)} arquivos convertidos")
-
+caminho_base = os.path.join(PASTA_BASE, "Dados")
 
 # LEITURA E PRÉ-PROCESSAMENTO DA BASE DO DETRAN-SP
-print("1/5 - Processando multas lavradas do DETRAN-SP...")
+arquivos_parquet = sorted(glob.glob(os.path.join(caminho_base, "multas_lavradas*.parquet")))
+if not arquivos_parquet:
+    raise FileNotFoundError(
+        f"Nenhum arquivo multas_lavradas*.parquet encontrado em {caminho_base}. "
+        "Rode Conversao_CSV.py para gerá-los a partir dos CSVs do DETRAN-SP."
+    )
 
-# Cada linha é uma combinação município x infração x UF da placa x veículo x mês,
-# e a coluna QTDE traz o número de multas daquela combinação.
+# Cada linha é uma combinação município x infração x UF da placa x veículo x mês, e a coluna QTDE traz o número de multas daquela combinação.
 df_detran = pd.concat([pd.read_parquet(a) for a in arquivos_parquet], ignore_index=True)
 df_detran = df_detran.rename(columns={'NOME_MUNICIPIO': 'MUNICIPIO'})
 
@@ -137,7 +119,6 @@ print(f"Multas em Utilitários/Pesados (FL_UTILITARIO_PESADO = 1): {n_multas('FL
 print(f"Multas com placas de outra UF: {n_multas('FL_OUTRA_UF'):,} ({n_multas('FL_OUTRA_UF')/total_multas*100:.2f}%)\n")
 
 # Agregação por Município x Mês x Ano (Unidade Amostral do GLM)
-# Os dados já vêm agregados: Y é a soma de QTDE e as proporções são ponderadas por QTDE
 df_ponderado = df_detran.assign(
     Q_OUTRA_UF=df_detran['FL_OUTRA_UF'] * df_detran['QTDE'],
     Q_MOTOS=df_detran['FL_MOTO'] * df_detran['QTDE'],
@@ -159,7 +140,6 @@ print(f"   -> Registros agregados (município/período): {len(df_agregado)}")
 
 
 # INTEGRAÇÃO COM A API DO IBGE (POPULAÇÃO CENSO 2022 + MESORREGIÕES)
-print("2/5 - Baixando dados populacionais e territoriais da API do IBGE...")
 
 # A) Consulta da População (Censo 2022)
 url_pop = "https://servicodados.ibge.gov.br/api/v3/agregados/4714/periodos/2022/variaveis/93?localidades=N6[N3[35]]"
@@ -192,7 +172,6 @@ df_ibge = pd.merge(df_pop, df_reg, on='MUNICIPIO_CLEAN', how='left').drop_duplic
 
 
 # MERGE FINAL E CRIAÇÃO DAS VARIÁVEIS ESTRUTURAIS
-print("3/5 - Realizando o cruzamento final (DETRAN + IBGE)...")
 df_final = pd.merge(df_agregado, df_ibge, on='MUNICIPIO_CLEAN', how='inner')
 
 # Cálculo do Offset e da Taxa Padronizada
