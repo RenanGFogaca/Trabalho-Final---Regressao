@@ -9,7 +9,7 @@ import seaborn as sns
 from scipy import stats
 
 
-PASTA_BASE = "D:\\Users\\Renan\\Documents\\Codigos\\Trabalho Final - Regressao"
+PASTA_BASE = "D:\\Users\\Renan\\Documents\\Codigos\\Trabalho Final_-_Regressao"
 PASTA_IMAGENS = os.path.join(PASTA_BASE, "Imagens")
 PASTA_TABELAS = os.path.join(PASTA_BASE, "Tabelas")
 os.makedirs(PASTA_IMAGENS, exist_ok=True)

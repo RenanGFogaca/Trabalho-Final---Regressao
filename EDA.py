@@ -9,8 +9,8 @@ from statsmodels.stats.outliers_influence import variance_inflation_factor
 # -----------------------------------------------------------------------------
 # 1. CONFIGURAÇÕES E DIRETÓRIOS
 # -----------------------------------------------------------------------------
-PATH_DADOS = "D:/Users/Renan/Documents/Codigos/Trabalho Final - Regressao/Dados"
-PATH_OUTPUT = "D:/Users/Renan/Documents/Codigos/Img"
+PATH_DADOS = "D:/Users/Renan/Documents/Codigos/Trabalho_Final_-_Regressao/Dados"
+PATH_OUTPUT = "D:/Users/Renan/Documents/Codigos/Trabalho_Final_-_Regressao/Imagens"
 
 os.makedirs(PATH_OUTPUT, exist_ok=True)
 
@@ -20,44 +20,22 @@ if not os.path.exists(df_final_path):
 
 df = pd.read_parquet(df_final_path)
 
-print("=" * 80)
-print(f"SME0823 - ENTREGA 2: AUDITORIA, EDA E FUNDAMENTAÇÃO DO MLG")
-print(f"Dimensões do dataset consolidado: {df.shape[0]} observações x {df.shape[1]} atributos")
-print("=" * 80)
 
-# -----------------------------------------------------------------------------
-# 2. AUDITORIA DE DADOS E VERIFICAÇÃO DE INTEGRIDADE
-# -----------------------------------------------------------------------------
-print("\n[ETAPA 1/5] Auditoria de Dados e Sanidade Amostral...")
-
-# A. Valores Ausentes
 nulos = df.isnull().sum()
-if nulos.sum() == 0:
-    print("  -> Integridade verificada: 0 valores nulos no dataset consolidado.")
-else:
-    print("  -> ATENÇÃO: Valores nulos identificados:")
-    print(nulos[nulos > 0])
 
-# B. Análise de Variabilidade e Colunas Constantes
+
+
 colunas_preditoras_num = ['PROP_OUTRA_UF', 'PROP_MOTOS', 'PROP_UTILITARIOS']
 constantes = [c for c in colunas_preditoras_num if df[c].std() == 0 or df[c].nunique() <= 1]
-if constantes:
-    print(f"  -> Aviso de Variância Quase-Nula / Nula em: {constantes}")
-    print("     (Essas variáveis devem ser tratadas antes do ajuste para evitar singularidade).")
+
 
 # C. Proporção de Zeros na Variável Resposta Y (Multas)
 n_zeros = (df['TOTAL_MULTAS'] == 0).sum()
 prop_zeros = (n_zeros / len(df)) * 100
 print(f"  -> Contagem de Zeros em Y (TOTAL_MULTAS): {n_zeros} ({prop_zeros:.2f}%)")
-if prop_zeros == 0:
-    print("     (Dado estritamente positivo no nível agregado: modelos Zero-Inflated não são necessários).")
-elif prop_zeros > 30:
-    print("     (Elevada taxa de zeros: recomenda-se avaliar modelos ZINB ou Hurdle na Entrega 3).")
 
-# -----------------------------------------------------------------------------
-# 3. DIAGNÓSTICO FORMAL DE MULTICOLINEARIDADE (VIF)
-# -----------------------------------------------------------------------------
-print("\n[ETAPA 2/5] Avaliação de Multicolinearidade (Variance Inflation Factor - VIF)...")
+
+
 
 # Construir matriz de covariáveis numéricas ativas
 X_vif = df[['PROP_OUTRA_UF', 'PROP_UTILITARIOS']].copy()
@@ -81,10 +59,7 @@ vif_data.to_latex(
     label="tab:vif"
 )
 
-# -----------------------------------------------------------------------------
-# 4. TESTE FORMAL DE SUPERDISPERSÃO (CAMERON & TRIVEDI, 1990)
-# -----------------------------------------------------------------------------
-print("\n[ETAPA 3/5] Teste de Hipóteses de Superdispersão para MLG Poisson...")
+
 
 # Ajuste preliminar do Modelo Poisson com Offset log(POPULACAO)
 formula_poisson = "TOTAL_MULTAS ~ PROP_OUTRA_UF + PROP_UTILITARIOS + C(MESORREGIAO)"
@@ -104,14 +79,9 @@ graus_liberdade = modelo_poi.df_resid
 phi_amostral = pearson_chi2 / graus_liberdade
 
 print(f"  -> Dispersão de Pearson ajustada (phi = Pearson Chi2 / df): {phi_amostral:.3f}")
-if phi_amostral > 1.5:
-    print("     Evidência substantiva de SUPERDISPERSÃO (Overdispersion) no modelo Poisson.")
-else:
-    print("     Equidispersão compatível com a suposição Poisson.")
 
-# Teste Auxiliar de Cameron & Trivedi: Var(Y) = mu + alpha * g(mu)
-# H0: alpha = 0 (Poisson) vs H1: alpha > 0 (Binomial Negativa)
-# Regressão auxiliar: ((y - mu)^2 - y) / mu = alpha * mu (para NB2)
+
+
 z_aux = ((y - mu_hat)**2 - y) / mu_hat
 reg_aux = sm.OLS(z_aux, mu_hat).fit()
 t_stat = reg_aux.tvalues.iloc[0]
@@ -133,10 +103,7 @@ with open(os.path.join(PATH_OUTPUT, "teste_superdispersao.txt"), "w") as f:
     f.write(f"Estatistica t: {t_stat:.4f}\n")
     f.write(f"p-valor: {p_val:.4e}\n")
 
-# -----------------------------------------------------------------------------
-# 5. TESTES NÃO PARAMÉTRICOS DE HETEROGENEIDADE ESPACIAL E TEMPORAL
-# -----------------------------------------------------------------------------
-print("\n[ETAPA 4/5] Testes de Heterogeneidade Espaço-Temporal (Kruskal-Wallis)...")
+
 
 # Teste de Kruskal-Wallis entre Mesorregiões
 grupos_regiao = [group['TAXA_MULTAS_10K'].values for _, group in df.groupby('MESORREGIAO')]
@@ -148,20 +115,10 @@ grupos_mes = [group['TAXA_MULTAS_10K'].values for _, group in df.groupby('MES')]
 kw_mes = stats.kruskal(*grupos_mes)
 print(f"  -> Sazonalidade Temporal (Mês): H = {kw_mes.statistic:.3f}, p-valor = {kw_mes.pvalue:.4e}")
 
-# -----------------------------------------------------------------------------
-# 6. ESTRATÉGIA DE VALIDAÇÃO E PARTIÇÃO TREINO / TESTE
-# -----------------------------------------------------------------------------
+
 print("\n[ETAPA 5/5] Construção da Partição Treino-Teste sem Data Leakage...")
 
-# O cronograma exige: "O plano de validação deverá ser definido antes da comparação final,
-# evitando que o conjunto de teste seja utilizado repetidamente na seleção do modelo."
-#
-# Estratégia de Partição:
-# - Partição Estratificada por Município / Temporal:
-#   Como os dados cobrem 5 períodos (Novembro/2025 a Março/2026):
-#   * Treino (In-sample): Períodos iniciais (Novembro/2025 a Janeiro/2026) -> 60%
-#   * Teste (Out-of-sample): Períodos finais (Fevereiro/2026 e Março/2026) -> 40%
-# Essa divisão temporal replica fielmente a capacidade preditiva prospectiva de políticas públicas.
+
 
 df['PERIODO'] = df['ANO'].astype(str) + "-" + df['MES'].astype(str).str.zfill(2)
 periodos = sorted(df['PERIODO'].unique())
@@ -180,9 +137,7 @@ df[df['SPLIT'] == 'TREINO'].to_parquet(os.path.join(PATH_DADOS, "df_treino.parqu
 df[df['SPLIT'] == 'TESTE'].to_parquet(os.path.join(PATH_DADOS, "df_teste.parquet"), index=False)
 print(f"  -> Arquivos 'df_treino.parquet' e 'df_teste.parquet' exportados com sucesso em '{PATH_DADOS}'.")
 
-# -----------------------------------------------------------------------------
-# 7. SÍNTESE DA FUNDAMENTAÇÃO DO MLG PARA O ARTIGO
-# -----------------------------------------------------------------------------
+
 fundamentacao_latex = r"""
 \subsubsection*{Fundamentação Teórica e Estrutural do MLG}
 Com base nos diagnósticos estatísticos efetuados na Análise Exploratória de Dados:

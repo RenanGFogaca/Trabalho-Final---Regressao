@@ -1,5 +1,6 @@
 import os
 import re
+import glob
 import unicodedata
 import requests
 import numpy as np
@@ -9,7 +10,7 @@ import seaborn as sns
 from scipy import stats
 
 # Criar pasta para salvar saídas do Overleaf
-PASTA_OUTPUT = "D:/Users/Renan/Documents/Codigos/Img"
+PASTA_OUTPUT = "D:/Users/Renan/Documents/Codigos/Trabalho_Final_-_Regressao/Imagens"
 os.makedirs(PASTA_OUTPUT, exist_ok=True)
 
 # Configuração estética para artigos científicos
@@ -55,17 +56,40 @@ def normalizar_nome(texto):
     return substituicoes.get(texto, texto)
 
 
+caminho_base = "D:/Users/Renan/Documents/Codigos/Trabalho_Final_-_Regressao/Dados"
+
+# CONVERSÃO DOS CSVs DE MULTAS LAVRADAS (DETRAN-SP) PARA PARQUET
+print("0/5 - Convertendo CSVs de multas lavradas para parquet...")
+
+arquivos_csv = sorted(glob.glob(f"{caminho_base}/multas_lavradas*.csv"))
+if not arquivos_csv:
+    raise FileNotFoundError(f"Nenhum arquivo multas_lavradas*.csv encontrado em {caminho_base}")
+
+# Tipos fixos para que todos os parquets tenham o mesmo schema
+TIPOS_COLUNAS = {
+    'ID_MUNICIPIO': 'int64',
+    'QTDE': 'int64',
+    'MES': 'int64',
+    'ANO': 'int64',
+    'CODIGO_INFRACAO': 'string',
+}
+
+arquivos_parquet = []
+for arq_csv in arquivos_csv:
+    arq_parquet = os.path.splitext(arq_csv)[0] + ".parquet"
+    pd.read_csv(arq_csv, dtype=TIPOS_COLUNAS).to_parquet(arq_parquet, index=False, compression="zstd")
+    arquivos_parquet.append(arq_parquet)
+
+print(f"   -> {len(arquivos_parquet)} arquivos convertidos")
+
+
 # LEITURA E PRÉ-PROCESSAMENTO DA BASE DO DETRAN-SP
-print("1/5 - Processando microdados do DETRAN-SP...")
+print("1/5 - Processando multas lavradas do DETRAN-SP...")
 
-caminho_base = "D:/Users/Renan/Documents/Codigos/Trabalho Final - Regressao/Dados"
-df_1 = pd.read_parquet(f"{caminho_base}/multas_pagas.parquet")
-df_2 = pd.read_parquet(f"{caminho_base}/multas_pagas(1).parquet")
-df_3 = pd.read_parquet(f"{caminho_base}/multas_pagas(2).parquet")
-df_4 = pd.read_parquet(f"{caminho_base}/multas_pagas(3).parquet")
-df_5 = pd.read_parquet(f"{caminho_base}/multas_pagas(4).parquet")
-
-df_detran = pd.concat([df_1, df_2, df_3, df_4, df_5], ignore_index=True)
+# Cada linha é uma combinação município x infração x UF da placa x veículo x mês,
+# e a coluna QTDE traz o número de multas daquela combinação.
+df_detran = pd.concat([pd.read_parquet(a) for a in arquivos_parquet], ignore_index=True)
+df_detran = df_detran.rename(columns={'NOME_MUNICIPIO': 'MUNICIPIO'})
 
 # Padronizar nomes dos municípios
 df_detran['MUNICIPIO_CLEAN'] = df_detran['MUNICIPIO'].apply(normalizar_nome)
@@ -100,20 +124,36 @@ df_detran['FL_OUTRA_UF'] = (df_detran['UF_PLACA_VEICULO'].astype(str).str.strip(
 df_detran['FL_MOTO']     = df_detran['TIPO_VEICULO'].isin(TIPOS_MOTO).astype(int)
 df_detran['FL_UTILITARIO_PESADO'] = df_detran['TIPO_VEICULO'].isin(TIPOS_UTILITARIO_PESADO).astype(int)
 
-# Validação no terminal para conferência
+# Validação no terminal para conferência (contagens ponderadas por QTDE)
+total_multas = df_detran['QTDE'].sum()
+
+def n_multas(flag):
+    return (df_detran[flag] * df_detran['QTDE']).sum()
+
 print("\n--- Validação das Categorias Encontradas ---")
-print(f"Total de registros analisados: {len(df_detran):,}")
-print(f"Multas em Motos/Ciclomotores (FL_MOTO = 1): {df_detran['FL_MOTO'].sum():,} ({df_detran['FL_MOTO'].mean()*100:.2f}%)")
-print(f"Multas em Utilitários/Pesados (FL_UTILITARIO_PESADO = 1): {df_detran['FL_UTILITARIO_PESADO'].sum():,} ({df_detran['FL_UTILITARIO_PESADO'].mean()*100:.2f}%)")
-print(f"Multas com placas de outra UF: {df_detran['FL_OUTRA_UF'].sum():,} ({df_detran['FL_OUTRA_UF'].mean()*100:.2f}%)\n")
+print(f"Linhas lidas: {len(df_detran):,} | Total de multas (soma de QTDE): {total_multas:,}")
+print(f"Multas em Motos/Ciclomotores (FL_MOTO = 1): {n_multas('FL_MOTO'):,} ({n_multas('FL_MOTO')/total_multas*100:.2f}%)")
+print(f"Multas em Utilitários/Pesados (FL_UTILITARIO_PESADO = 1): {n_multas('FL_UTILITARIO_PESADO'):,} ({n_multas('FL_UTILITARIO_PESADO')/total_multas*100:.2f}%)")
+print(f"Multas com placas de outra UF: {n_multas('FL_OUTRA_UF'):,} ({n_multas('FL_OUTRA_UF')/total_multas*100:.2f}%)\n")
 
 # Agregação por Município x Mês x Ano (Unidade Amostral do GLM)
-df_agregado = df_detran.groupby(['MUNICIPIO_CLEAN', 'ANO', 'MES']).agg(
-    TOTAL_MULTAS=('CODIGO_INFRACAO', 'count'),          # Y (Variável Dependente)
-    PROP_OUTRA_UF=('FL_OUTRA_UF', 'mean'),             # Covariável X1
-    PROP_MOTOS=('FL_MOTO', 'mean'),                    # Covariável X2
-    PROP_UTILITARIOS=('FL_UTILITARIO_PESADO', 'mean')  # Covariável X3
+# Os dados já vêm agregados: Y é a soma de QTDE e as proporções são ponderadas por QTDE
+df_ponderado = df_detran.assign(
+    Q_OUTRA_UF=df_detran['FL_OUTRA_UF'] * df_detran['QTDE'],
+    Q_MOTOS=df_detran['FL_MOTO'] * df_detran['QTDE'],
+    Q_UTILITARIOS=df_detran['FL_UTILITARIO_PESADO'] * df_detran['QTDE'],
+)
+df_agregado = df_ponderado.groupby(['MUNICIPIO_CLEAN', 'ANO', 'MES']).agg(
+    TOTAL_MULTAS=('QTDE', 'sum'),               # Y (Variável Dependente)
+    Q_OUTRA_UF=('Q_OUTRA_UF', 'sum'),
+    Q_MOTOS=('Q_MOTOS', 'sum'),
+    Q_UTILITARIOS=('Q_UTILITARIOS', 'sum'),
 ).reset_index()
+
+df_agregado['PROP_OUTRA_UF'] = df_agregado['Q_OUTRA_UF'] / df_agregado['TOTAL_MULTAS']          # Covariável X1
+df_agregado['PROP_MOTOS'] = df_agregado['Q_MOTOS'] / df_agregado['TOTAL_MULTAS']                # Covariável X2
+df_agregado['PROP_UTILITARIOS'] = df_agregado['Q_UTILITARIOS'] / df_agregado['TOTAL_MULTAS']    # Covariável X3
+df_agregado = df_agregado.drop(columns=['Q_OUTRA_UF', 'Q_MOTOS', 'Q_UTILITARIOS'])
 
 print(f"   -> Registros agregados (município/período): {len(df_agregado)}")
 
