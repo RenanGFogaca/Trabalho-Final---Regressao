@@ -1,0 +1,15 @@
+\begin{table}
+\caption{Desempenho preditivo na base de teste ($n = 1257$ observações dos últimos meses). Parâmetros estimados no treino; log-verossimilhança avaliada no teste, com BIC penalizado por $\log(1257)$. $\Delta$: diferença em relação ao menor valor. O quase-Poisson não possui verossimilhança e, por isso, não é comparado por AIC/BIC.}
+\label{tab:comparacao_teste}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllllll}
+\toprule
+Modelo & Parâmetros & Log-verossimilhança & AIC & $\Delta$AIC & BIC & $\Delta$BIC \\
+\midrule
+Poisson & 18 & -115608.99 & 231253.97 & 218729.52 & 231346.43 & 218724.38 \\
+Binomial Negativa (NB2), ligação log & 19 & -6243.23 & 12524.46 & 0.00 & 12622.05 & 0.00 \\
+Binomial Negativa, ligação canônica & 20 & -6865.93 & 13771.86 & 1247.41 & 13874.59 & 1252.54 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
