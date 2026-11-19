@@ -1,0 +1,16 @@
+\begin{table}
+\caption{Validação cruzada 10-fold repetida 5 vezes no conjunto de treino: média (desvio padrão) nos 50 folds de validação (em média 620 observações cada). Folds formados por municípios inteiros, estratificados por mesorregião e idênticos para todos os modelos; todos os parâmetros são reestimados em cada fold. A ligação canônica não define a média ($\eta_i \geq 0$) para 105 observações de validação (13 folds), retiradas da avaliação de todos os modelos nesses folds. RMSE e MAE do erro de previsão da taxa de multas por 10 mil habitantes, $(y_i - \hat\mu_i) / N_i \times 10^4$. Cobertura: proporção das observações de validação dentro do intervalo de predição de 95\% (quantis 2,5\% e 97,5\% da distribuição preditiva). Poisson e quase-Poisson têm a mesma média prevista; o quase-Poisson não especifica uma distribuição e, por isso, não tem intervalo de predição.}
+\label{tab:cv_previsao}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+Modelo & RMSE & MAE & Cobertura IP 95\% \\
+\midrule
+Poisson & 56.48 (15.23) & 32.55 (5.54) & 25.5\% (3.6\%) \\
+Quase-Poisson & 56.48 (15.23) & 32.55 (5.54) & -- \\
+Binomial Negativa (NB2), ligação log & 29.03 (3.87) & 19.68 (1.55) & 95.3\% (1.6\%) \\
+Binomial Negativa, ligação canônica & 80.74 (12.47) & 53.69 (6.79) & 95.4\% (1.7\%) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

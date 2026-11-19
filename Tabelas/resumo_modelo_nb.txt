@@ -8,8 +8,8 @@ Model:                            GLM   Df Residuals:                     6202
 Model Family:        NegativeBinomial   Df Model:                           17
 Link Function:                    Log   Scale:                          1.0000
 Method:                          IRLS   Log-Likelihood:                -30756.
-Date:                Sat, 14 Nov 2026   Deviance:                       6741.9
-Time:                        21:13:51   Pearson chi2:                 7.75e+03
+Date:                Thu, 19 Nov 2026   Deviance:                       6741.9
+Time:                        16:23:38   Pearson chi2:                 7.75e+03
 No. Iterations:                    14   Pseudo R-squ. (CS):            0.08112
 Covariance Type:            nonrobust                                         
 ==================================================================================================================
@@ -44,8 +44,8 @@ Model:                            GLM   Df Residuals:                     6202
 Model Family:        NegativeBinomial   Df Model:                           17
 Link Function:                    Log   Scale:                          1.0000
 Method:                          IRLS   Log-Likelihood:                -30756.
-Date:                Sat, 14 Nov 2026   Deviance:                       6741.9
-Time:                        21:13:51   Pearson chi2:                 7.75e+03
+Date:                Thu, 19 Nov 2026   Deviance:                       6741.9
+Time:                        16:23:38   Pearson chi2:                 7.75e+03
 No. Iterations:                    14   Pseudo R-squ. (CS):            0.08112
 Covariance Type:              cluster                                         
 ==================================================================================================================
@@ -106,8 +106,8 @@ Model:                            GLM   Df Residuals:                     6202
 Model Family:                 Poisson   Df Model:                           17
 Link Function:                    Log   Scale:                          1.0000
 Method:                          IRLS   Log-Likelihood:            -4.0921e+05
-Date:                Sat, 14 Nov 2026   Deviance:                   7.8420e+05
-Time:                        21:13:51   Pearson chi2:                 8.10e+05
+Date:                Thu, 19 Nov 2026   Deviance:                   7.8420e+05
+Time:                        16:23:38   Pearson chi2:                 8.10e+05
 No. Iterations:                     7   Pseudo R-squ. (CS):              1.000
 Covariance Type:            nonrobust                                         
 ==================================================================================================================
@@ -142,8 +142,8 @@ Model:                            GLM   Df Residuals:                     6202
 Model Family:                 Poisson   Df Model:                           17
 Link Function:                    Log   Scale:                          130.53
 Method:                          IRLS   Log-Likelihood:                -3135.0
-Date:                Sat, 14 Nov 2026   Deviance:                   7.8420e+05
-Time:                        21:13:51   Pearson chi2:                 8.10e+05
+Date:                Thu, 19 Nov 2026   Deviance:                   7.8420e+05
+Time:                        16:23:38   Pearson chi2:                 8.10e+05
 No. Iterations:                     9   Pseudo R-squ. (CS):             0.7937
 Covariance Type:            nonrobust                                         
 ==================================================================================================================
@@ -169,9 +169,161 @@ PROP_UTILITARIOS                                   0.8864      0.114      7.758 
 PROP_MOTOS                                        -2.8921      0.067    -43.187      0.000      -3.023      -2.761
 ==================================================================================================================
 
-DESEMPENHO NA BASE DE TESTE (n = 1257, parametros do treino)
+SAZONALIDADE (NB2, ligacao log, offset log(N))
+Sem sazonalidade: k = 19 | alpha = 0.578511 | llf = -30756.0323 | AIC = 61550.0647 | BIC = 61678.0397
+Harmônicos: k = 21 | alpha = 0.574092 | llf = -30731.6018 | AIC = 61505.2036 | BIC = 61646.6496
+Efeitos fixos de mês: k = 28 | alpha = 0.570337 | llf = -30710.4161 | AIC = 61476.8322 | BIC = 61665.4269
+Harmônicos x sem sazonalidade: TRV = 48.8611 (2 gl, p = 2.4544e-11) | Wald agrupado = 47.7080 (2 gl, p = 4.3686e-11)
+Efeitos fixos de mês x sem sazonalidade: TRV = 91.2325 (9 gl, p = 9.2097e-16) | Wald agrupado = 141.4766 (9 gl, p = 5.1121e-26)
+Harmonicos x efeitos fixos de mes: TRV = 42.3713 (7 gl, p = 4.4102e-07)
+Ciclo harmonico: amplitude = 0.095776 | pico no mes 11.45 (nov) | razao pico/vale = 1.2111
 
-               modelo  k          llf         AIC         BIC        dAIC        dBIC
-              Poisson 18 -115608.9854 231253.9709 231346.4276 218729.5152 218724.3787
-BN (NB2), ligação log 19   -6243.2278  12524.4557  12622.0489      0.0000      0.0000
- BN, ligação canônica 20   -6865.9310  13771.8620  13874.5916   1247.4063   1252.5428
+HARMONICOS (erros padrao agrupados por municipio)
+
+                 Generalized Linear Model Regression Results                  
+==============================================================================
+Dep. Variable:           TOTAL_MULTAS   No. Observations:                 6220
+Model:                            GLM   Df Residuals:                     6200
+Model Family:        NegativeBinomial   Df Model:                           19
+Link Function:                    Log   Scale:                          1.0000
+Method:                          IRLS   Log-Likelihood:                -30732.
+Date:                Thu, 19 Nov 2026   Deviance:                       6740.3
+Time:                        16:23:38   Pearson chi2:                 7.65e+03
+No. Iterations:                    14   Pseudo R-squ. (CS):            0.08891
+Covariance Type:              cluster                                         
+==================================================================================================================
+                                                     coef    std err          z      P>|z|      [0.025      0.975]
+------------------------------------------------------------------------------------------------------------------
+Intercept                                         -6.0059      0.109    -55.330      0.000      -6.219      -5.793
+C(MESORREGIAO)[T.ARARAQUARA]                       0.6763      0.145      4.649      0.000       0.391       0.961
+C(MESORREGIAO)[T.ASSIS]                            0.6499      0.157      4.135      0.000       0.342       0.958
+C(MESORREGIAO)[T.BAURU]                            0.3175      0.119      2.670      0.008       0.084       0.551
+C(MESORREGIAO)[T.CAMPINAS]                         0.4286      0.133      3.212      0.001       0.167       0.690
+C(MESORREGIAO)[T.ITAPETININGA]                     0.0588      0.166      0.354      0.724      -0.267       0.385
+C(MESORREGIAO)[T.LITORAL SUL PAULISTA]             0.5486      0.156      3.514      0.000       0.243       0.855
+C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]     0.0186      0.173      0.107      0.915      -0.321       0.358
+C(MESORREGIAO)[T.MARILIA]                          0.5254      0.129      4.058      0.000       0.272       0.779
+C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]       0.0777      0.150      0.518      0.605      -0.217       0.372
+C(MESORREGIAO)[T.PIRACICABA]                       0.5817      0.180      3.231      0.001       0.229       0.935
+C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]              0.3571      0.123      2.903      0.004       0.116       0.598
+C(MESORREGIAO)[T.RIBEIRAO PRETO]                   0.2275      0.131      1.731      0.084      -0.030       0.485
+C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]            0.1307      0.108      1.212      0.226      -0.081       0.342
+C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]         0.0964      0.132      0.728      0.467      -0.163       0.356
+PROP_OUTRA_UF                                      0.4864      0.237      2.056      0.040       0.023       0.950
+PROP_UTILITARIOS                                   0.2921      0.146      2.006      0.045       0.007       0.577
+PROP_MOTOS                                        -0.1792      0.098     -1.834      0.067      -0.371       0.012
+SEN_MES                                           -0.0274      0.015     -1.834      0.067      -0.057       0.002
+COS_MES                                            0.0918      0.014      6.635      0.000       0.065       0.119
+==================================================================================================================
+
+EFEITOS FIXOS DE MES (referencia: mes 11; erros padrao agrupados por municipio)
+
+                 Generalized Linear Model Regression Results                  
+==============================================================================
+Dep. Variable:           TOTAL_MULTAS   No. Observations:                 6220
+Model:                            GLM   Df Residuals:                     6193
+Model Family:        NegativeBinomial   Df Model:                           26
+Link Function:                    Log   Scale:                          1.0000
+Method:                          IRLS   Log-Likelihood:                -30710.
+Date:                Thu, 19 Nov 2026   Deviance:                       6738.3
+Time:                        16:23:38   Pearson chi2:                 7.60e+03
+No. Iterations:                    14   Pseudo R-squ. (CS):            0.09565
+Covariance Type:              cluster                                         
+==================================================================================================================
+                                                     coef    std err          z      P>|z|      [0.025      0.975]
+------------------------------------------------------------------------------------------------------------------
+Intercept                                         -6.0275      0.111    -54.382      0.000      -6.245      -5.810
+C(MESORREGIAO)[T.ARARAQUARA]                       0.6753      0.146      4.631      0.000       0.389       0.961
+C(MESORREGIAO)[T.ASSIS]                            0.6450      0.158      4.092      0.000       0.336       0.954
+C(MESORREGIAO)[T.BAURU]                            0.3166      0.119      2.650      0.008       0.082       0.551
+C(MESORREGIAO)[T.CAMPINAS]                         0.4277      0.134      3.191      0.001       0.165       0.690
+C(MESORREGIAO)[T.ITAPETININGA]                     0.0586      0.167      0.352      0.725      -0.268       0.385
+C(MESORREGIAO)[T.LITORAL SUL PAULISTA]             0.5440      0.157      3.460      0.001       0.236       0.852
+C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]     0.0192      0.173      0.111      0.911      -0.320       0.358
+C(MESORREGIAO)[T.MARILIA]                          0.5199      0.130      3.999      0.000       0.265       0.775
+C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]       0.0781      0.151      0.518      0.605      -0.218       0.374
+C(MESORREGIAO)[T.PIRACICABA]                       0.5794      0.180      3.227      0.001       0.227       0.931
+C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]              0.3548      0.124      2.871      0.004       0.113       0.597
+C(MESORREGIAO)[T.RIBEIRAO PRETO]                   0.2225      0.132      1.691      0.091      -0.035       0.480
+C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]            0.1284      0.108      1.184      0.236      -0.084       0.341
+C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]         0.0959      0.133      0.722      0.470      -0.164       0.356
+C(MES_NUM, Treatment(reference=11))[T.1]           0.0997      0.031      3.226      0.001       0.039       0.160
+C(MES_NUM, Treatment(reference=11))[T.2]           0.0262      0.034      0.764      0.445      -0.041       0.094
+C(MES_NUM, Treatment(reference=11))[T.3]          -0.0266      0.033     -0.802      0.422      -0.092       0.038
+C(MES_NUM, Treatment(reference=11))[T.4]           0.0005      0.034      0.016      0.987      -0.067       0.068
+C(MES_NUM, Treatment(reference=11))[T.5]          -0.0325      0.035     -0.929      0.353      -0.101       0.036
+C(MES_NUM, Treatment(reference=11))[T.6]          -0.1198      0.034     -3.528      0.000      -0.186      -0.053
+C(MES_NUM, Treatment(reference=11))[T.7]          -0.0472      0.036     -1.320      0.187      -0.117       0.023
+C(MES_NUM, Treatment(reference=11))[T.8]           0.0738      0.035      2.105      0.035       0.005       0.143
+C(MES_NUM, Treatment(reference=11))[T.12]          0.2419      0.028      8.529      0.000       0.186       0.298
+PROP_OUTRA_UF                                      0.4809      0.236      2.036      0.042       0.018       0.944
+PROP_UTILITARIOS                                   0.2900      0.146      1.991      0.046       0.005       0.576
+PROP_MOTOS                                        -0.2006      0.098     -2.046      0.041      -0.393      -0.008
+==================================================================================================================
+
+SENSIBILIDADE 1: SEM A CAPITAL (estimativa e EP agrupado)
+
+                                                Poisson completo Poisson sem a capital      NB2 completo NB2 sem a capital
+Intercept                                       -4.7818 (0.2449)      -5.9286 (0.1847)  -6.0145 (0.1092)  -6.0288 (0.1085)
+PROP_OUTRA_UF                                    1.4350 (0.2829)       0.6207 (0.2301)   0.4760 (0.2387)   0.4581 (0.2386)
+PROP_UTILITARIOS                                 0.8864 (0.2463)       0.3007 (0.2106)   0.2594 (0.1458)   0.2465 (0.1449)
+PROP_MOTOS                                      -2.8921 (0.3688)      -0.3513 (0.1500)  -0.1620 (0.0977)  -0.1290 (0.0946)
+C(MESORREGIAO)[T.ARARAQUARA]                     0.2225 (0.2356)       0.4251 (0.1906)   0.6770 (0.1455)   0.6809 (0.1456)
+C(MESORREGIAO)[T.ASSIS]                          0.4952 (0.2491)       0.6260 (0.1778)   0.6470 (0.1588)   0.6509 (0.1594)
+C(MESORREGIAO)[T.BAURU]                          0.1236 (0.2051)       0.2808 (0.1696)   0.3116 (0.1190)   0.3136 (0.1190)
+C(MESORREGIAO)[T.CAMPINAS]                      -0.0733 (0.2591)       0.0649 (0.2222)   0.4271 (0.1338)   0.4291 (0.1338)
+C(MESORREGIAO)[T.ITAPETININGA]                  -0.2838 (0.2356)      -0.1413 (0.1936)   0.0641 (0.1683)   0.0660 (0.1683)
+C(MESORREGIAO)[T.LITORAL SUL PAULISTA]           0.1817 (0.2473)       0.5589 (0.2356)   0.5518 (0.1565)   0.5566 (0.1564)
+C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]  -0.0832 (0.2515)       0.0831 (0.2122)   0.0209 (0.1737)   0.0217 (0.1737)
+C(MESORREGIAO)[T.MARILIA]                        0.2419 (0.2614)       0.3406 (0.1935)   0.5249 (0.1306)   0.5304 (0.1315)
+C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]     0.7352 (0.2321)      -0.0401 (0.1735)   0.0790 (0.1508)  -0.0177 (0.1268)
+C(MESORREGIAO)[T.PIRACICABA]                     0.3419 (0.2317)       0.3400 (0.2133)   0.5819 (0.1812)   0.5864 (0.1821)
+C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]            0.1042 (0.2468)       0.2821 (0.2494)   0.3532 (0.1234)   0.3557 (0.1231)
+C(MESORREGIAO)[T.RIBEIRAO PRETO]                 0.0326 (0.2224)       0.1752 (0.1715)   0.2256 (0.1320)   0.2298 (0.1320)
+C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]         -0.2906 (0.2298)      -0.0473 (0.2249)   0.1298 (0.1082)   0.1327 (0.1080)
+C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]      -0.0715 (0.2277)      -0.0912 (0.1838)   0.0958 (0.1330)   0.0959 (0.1330)
+
+SENSIBILIDADE 2: BN TRUNCADA EM ZERO (TruncatedLFNegativeBinomialP, p = 2)
+                    TruncatedLFNegativeBinomialP Regression Results                     
+========================================================================================
+Dep. Variable:                     TOTAL_MULTAS   No. Observations:                 6220
+Model:             TruncatedLFNegativeBinomialP   Df Residuals:                     6201
+Method:                                     MLE   Df Model:                           17
+Date:                          Thu, 19 Nov 2026   Pseudo R-squ.:                0.007860
+Time:                                  16:23:39   Log-Likelihood:                -30675.
+converged:                                 True   LL-Null:                       -30918.
+Covariance Type:                        cluster   LLR p-value:                 1.661e-92
+==================================================================================================================
+                                                     coef    std err          z      P>|z|      [0.025      0.975]
+------------------------------------------------------------------------------------------------------------------
+Intercept                                         -6.0559      0.113    -53.405      0.000      -6.278      -5.834
+C(MESORREGIAO)[T.ARARAQUARA]                       0.7033      0.148      4.744      0.000       0.413       0.994
+C(MESORREGIAO)[T.ASSIS]                            0.6654      0.163      4.083      0.000       0.346       0.985
+C(MESORREGIAO)[T.BAURU]                            0.3296      0.122      2.698      0.007       0.090       0.569
+C(MESORREGIAO)[T.CAMPINAS]                         0.4546      0.136      3.342      0.001       0.188       0.721
+C(MESORREGIAO)[T.ITAPETININGA]                     0.0781      0.172      0.455      0.649      -0.259       0.415
+C(MESORREGIAO)[T.LITORAL SUL PAULISTA]             0.5801      0.159      3.651      0.000       0.269       0.892
+C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]     0.0476      0.176      0.270      0.787      -0.297       0.392
+C(MESORREGIAO)[T.MARILIA]                          0.5395      0.134      4.025      0.000       0.277       0.802
+C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]       0.1078      0.153      0.705      0.481      -0.192       0.408
+C(MESORREGIAO)[T.PIRACICABA]                       0.6079      0.184      3.296      0.001       0.246       0.969
+C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]              0.3657      0.127      2.875      0.004       0.116       0.615
+C(MESORREGIAO)[T.RIBEIRAO PRETO]                   0.2472      0.135      1.830      0.067      -0.018       0.512
+C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]            0.1300      0.112      1.161      0.246      -0.089       0.349
+C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]         0.1136      0.136      0.834      0.404      -0.153       0.381
+PROP_OUTRA_UF                                      0.4865      0.248      1.963      0.050       0.001       0.972
+PROP_UTILITARIOS                                   0.2708      0.156      1.737      0.082      -0.035       0.576
+PROP_MOTOS                                        -0.1400      0.102     -1.379      0.168      -0.339       0.059
+alpha                                              0.6131      0.028     22.075      0.000       0.559       0.667
+==================================================================================================================
+
+TESTES DE ESPECIFICACAO
+Offset: beta_logN = 0.966000 (EP agrup. 0.031395) | Wald H0 beta = 1: 1.1728 (p = 2.7882e-01) | TRV: 15.0513 (p = 1.0463e-04)
+Pregibon: gama(eta^2) = -0.251883 (EP agrup. 0.632841) | Wald: 0.1584 (p = 6.9062e-01)
+
+SELECAO DE COVARIAVEIS (retirada de cada termo)
+           termo  gl      trv  p_trv    wald  p_wald     dAIC     dBIC
+   PROP_OUTRA_UF   1  15.0692 0.0001  3.9774  0.0461  13.0692   6.3337
+PROP_UTILITARIOS   1   7.1798 0.0074  3.1655  0.0752   5.1798  -1.5557
+      PROP_MOTOS   1   9.2065 0.0024  2.7522  0.0971   7.2065   0.4710
+  C(MESORREGIAO)  14 416.3229 0.0000 72.7726  0.0000 388.3229 294.0255

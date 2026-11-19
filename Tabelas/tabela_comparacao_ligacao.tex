@@ -1,13 +1,14 @@
-\begin{table}
-\caption{Comparação entre a ligação log (modelo principal) e a ligação canônica da Binomial Negativa, ambas com as mesmas covariáveis e efeitos de mesorregião (conjunto de treino).}
+\begin{table}[htbp]
+\centering
+\caption{Ligação log (modelo principal) e ligação canônica da BN, com as mesmas covariáveis e efeitos de mesorregião (treino).}
 \label{tab:comparacao_ligacao}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lllllll}
+\begin{tabular}{llrrrrr}
 \toprule
 Ligação & Exposição $N_i$ & $\hat\alpha$ & Parâmetros & Log-verossimilhança & AIC & BIC \\
 \midrule
-$\log(\mu_i)$ & offset $\log(N_i)$ & 0.5785 & 19 & -30756.03 & 61550.06 & 61678.04 \\
-$\log\{\alpha\mu_i / (1 + \alpha\mu_i)\}$ (canônica) & covariável $\log(N_i)$ & 1.2634 & 20 & -33593.60 & 67227.19 & 67361.90 \\
+$\log(\mu_i)$ & offset $\log(N_i)$ & 0,5785 & 19 & $-$30.756,03 & 61.550,06 & 61.678,04 \\
+$\log\{\alpha\mu_i / (1 + \alpha\mu_i)\}$ (canônica) & covariável $\log(N_i)$ & 1,2634 & 20 & $-$33.593,60 & 67.227,19 & 67.361,90 \\
 \bottomrule
 \end{tabular}%
 }

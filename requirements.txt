@@ -1,0 +1,10 @@
+# Versões do ambiente em que o código foi executado (Python 3.13.14)
+pandas==2.3.3
+numpy==2.3.4
+scipy==1.16.3
+statsmodels==0.14.5
+patsy==1.0.2
+matplotlib==3.10.7
+seaborn==0.13.2
+pyarrow==26.0.0
+requests==2.32.5

@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\caption{Retirada de cada termo da NB2, com $\alpha$ reestimado (treino). $\Delta$: modelo sem o termo menos o modelo completo; valores positivos favorecem manter o termo.}
+\label{tab:selecao_covariaveis}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+Termo retirado & gl & TRV & Valor-$p$ & Wald agrup. & Valor-$p$ agrup. & $\Delta$AIC & $\Delta$BIC \\
+\midrule
+Prop. placas de outra UF & 1 & 15,07 & $<$0,001 & 3,98 & 0,046 & 13,07 & 6,33 \\
+Prop. utilitários/pesados & 1 & 7,18 & 0,007 & 3,17 & 0,075 & 5,18 & $-$1,56 \\
+Prop. motocicletas & 1 & 9,21 & 0,002 & 2,75 & 0,097 & 7,21 & 0,47 \\
+Mesorregião (bloco) & 14 & 416,32 & $<$0,001 & 72,77 & $<$0,001 & 388,32 & 294,03 \\
+\bottomrule
+\end{tabular}
+\end{table}

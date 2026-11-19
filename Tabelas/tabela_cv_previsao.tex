@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\caption{Erro de previsão da taxa por 10 mil hab. (RMSE, MAE) e cobertura do intervalo de predição de 95\% na validação cruzada: média (DP) nos 50 folds. O quase-Poisson não tem intervalo de predição.}
+\label{tab:cv_previsao}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Modelo & RMSE & MAE & Cobertura IP 95\% \\
+\midrule
+Poisson & 56,48 (15,23) & 32,55 (5,54) & 25,5\% (3,6\%) \\
+Quase-Poisson & 56,48 (15,23) & 32,55 (5,54) & -- \\
+Binomial Negativa (NB2), ligação log & 29,03 (3,87) & 19,68 (1,55) & 95,3\% (1,6\%) \\
+Binomial Negativa, ligação canônica & 80,74 (12,47) & 53,69 (6,79) & 95,4\% (1,7\%) \\
+\bottomrule
+\end{tabular}
+\end{table}

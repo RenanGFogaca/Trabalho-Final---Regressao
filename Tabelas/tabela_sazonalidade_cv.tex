@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\caption{NB2 com e sem termos de mês na validação cruzada: média (DP) nos 50 folds; $\Delta$ pareado em relação à melhor versão do fold.}
+\label{tab:sazonalidade_cv}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Versão & $-2\log L$ & $\Delta(-2\log L)$ & Menor $-2\log L$ & RMSE & Cobertura IP 95\% \\
+\midrule
+Sem sazonalidade & 6.122,59 (220,30) & 8,18 (4,89) & 1/50 & 29,03 (3,87) & 95,3\% (1,6\%) \\
+Harmônicos (sen/cos) & 6.117,96 (221,52) & 3,55 (2,27) & 2/50 & 28,97 (3,85) & 95,2\% (1,7\%) \\
+Efeitos fixos de mês & 6.114,45 (221,80) & 0,05 (0,18) & 47/50 & 28,90 (3,86) & 95,1\% (1,7\%) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

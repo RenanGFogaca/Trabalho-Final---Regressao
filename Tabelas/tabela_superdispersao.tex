@@ -1,25 +1,27 @@
-\begin{table}
-\caption{Diagnóstico de superdispersão amostral da variável resposta $Y$ por mesorregião.}
+\begin{table}[htbp]
+\centering
+\caption{Dispersão condicional por mesorregião no treino: média dos resíduos de Pearson ao quadrado do Poisson preliminar com offset $\log(N_i)$. Sob o Poisson, o valor esperado é próximo de 1.}
 \label{tab:superdispersao}
-\begin{tabular}{lrrrr}
+\small
+\begin{tabular}{lrrr}
 \toprule
-Mesorregião & $n$ & Média $\bar{y}$ & Variância $s^2$ & Razão $s^2 / \bar{y}$ \\
+Mesorregião & $n$ & Média de $Y$ & $\sum r_P^2 / n_k$ \\
 \midrule
-ARACATUBA & 408 & 52.72 & 10336.71 & 196.07 \\
-ARARAQUARA & 246 & 156.23 & 48776.15 & 312.20 \\
-ASSIS & 393 & 78.64 & 13720.30 & 174.48 \\
-BAURU & 656 & 87.15 & 36381.14 & 417.47 \\
-CAMPINAS & 588 & 212.34 & 91625.33 & 431.50 \\
-ITAPETININGA & 411 & 53.86 & 6617.56 & 122.87 \\
-LITORAL SUL PAULISTA & 204 & 126.97 & 36742.76 & 289.39 \\
-MACRO METROPOLITANA PAULISTA & 423 & 224.07 & 263371.24 & 1175.42 \\
-MARILIA & 231 & 76.48 & 19072.03 & 249.37 \\
-METROPOLITANA DE SAO PAULO & 539 & 4229.42 & 621228899.67 & 146882.79 \\
-PIRACICABA & 306 & 186.69 & 92140.63 & 493.54 \\
-PRESIDENTE PRUDENTE & 619 & 54.54 & 6687.22 & 122.62 \\
-RIBEIRAO PRETO & 781 & 112.42 & 88868.62 & 790.51 \\
-SAO JOSE DO RIO PRETO & 1217 & 39.91 & 6023.86 & 150.95 \\
-VALE DO PARAIBA PAULISTA & 455 & 140.28 & 74137.38 & 528.49 \\
+METROPOLITANA DE SAO PAULO & 450 & 4.046,4 & 693,9 \\
+CAMPINAS & 490 & 217,8 & 230,4 \\
+MACRO METROPOLITANA PAULISTA & 352 & 229,4 & 137,9 \\
+LITORAL SUL PAULISTA & 170 & 132,6 & 128,4 \\
+VALE DO PARAIBA PAULISTA & 380 & 139,7 & 104,9 \\
+RIBEIRAO PRETO & 651 & 111,4 & 83,2 \\
+PIRACICABA & 255 & 193,3 & 79,3 \\
+ARARAQUARA & 206 & 157,1 & 71,9 \\
+PRESIDENTE PRUDENTE & 515 & 53,5 & 69,9 \\
+ARACATUBA & 338 & 49,6 & 66,6 \\
+ASSIS & 326 & 76,4 & 64,7 \\
+MARILIA & 192 & 77,7 & 62,0 \\
+ITAPETININGA & 342 & 52,4 & 60,6 \\
+BAURU & 544 & 89,3 & 49,5 \\
+SAO JOSE DO RIO PRETO & 1.009 & 38,9 & 45,5 \\
 \bottomrule
 \end{tabular}
 \end{table}

@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\caption{Resumo do diagnóstico no treino. Sob o modelo correto, $r_Q \sim N(0, 1)$ (média 0, DP 1, assimetria e curtose em excesso 0). Envelope com 100 simulações (quantis 2,5\% e 97,5\%).}
+\label{tab:diagnostico_resumo}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Modelo & Média $r_Q$ & DP $r_Q$ & Assimetria & Curtose & $|r_D^*| > 2$ & Fora do envelope & Cook $> 4/n$ & Máx. Cook \\
+\midrule
+NB2 principal & $-$0,001 & 0,993 & 0,40 & 0,77 & 5,5\% & 62,1\% & 503 & 0,176 \\
+NB2 + harmônicos & $-$0,001 & 0,994 & 0,37 & 0,72 & 5,6\% & 66,7\% & 515 & 0,132 \\
+Poisson & $-$0,697 & 5,426 & 0,17 & $-$1,22 & 76,3\% & 100,0\% & 3.729 & 179,783 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

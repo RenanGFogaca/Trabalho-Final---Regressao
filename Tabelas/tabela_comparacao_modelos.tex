@@ -1,14 +1,15 @@
-\begin{table}
-\caption{Comparação entre os modelos Poisson, quase-Poisson e Binomial Negativa (conjunto de treino). O quase-Poisson não possui verossimilhança, logo não há log-verossimilhança, AIC nem BIC; sua deviance e sua estatística de Pearson estão divididas por $\hat\phi$. Teste da razão de verossimilhanças Poisson $\times$ BN ($H_0: \alpha = 0$, na fronteira do espaço paramétrico): $\mathrm{LR} = 756898.33$, valor-$p$ $<$0.001.}
+\begin{table}[htbp]
+\centering
+\caption{Poisson, quase-Poisson e NB2 no treino; no quase-Poisson, deviance e Pearson divididos por $\hat\phi$. TRV Poisson $\times$ NB2 ($H_0$: $\alpha = 0$, na fronteira): $\mathrm{LR} = 756.898{,}33$, valor-$p$ $<$0,001.}
 \label{tab:comparacao_modelos}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lllllllll}
+\begin{tabular}{lllrrrrrr}
 \toprule
-Modelo & Variância & Dispersão & Parâmetros & Log-verossimilhança & AIC & BIC & Deviance / gl & Pearson $\chi^2$ / gl \\
+Modelo & Variância & Dispersão & Parâm. & Log-veross. & AIC & BIC & Deviance / gl & Pearson $\chi^2$ / gl \\
 \midrule
-Poisson & $\mu_i$ & $\phi = 1$ (fixo) & 18 & -409205.20 & 818446.40 & 818567.64 & 126.4436 & 130.5283 \\
-Quase-Poisson & $\phi\mu_i$ & $\hat\phi = 130.53$ & 19 & -- & -- & -- & 0.9687 & 1.0000 \\
-Binomial Negativa (NB2) & $\mu_i + \alpha\mu_i^2$ & $\hat\alpha = 0.5785$ & 19 & -30756.03 & 61550.06 & 61678.04 & 1.0870 & 1.2495 \\
+Poisson & $\mu_i$ & $\phi = 1$ & 18 & $-$409.205,20 & 818.446,40 & 818.567,64 & 126,4436 & 130,5283 \\
+Quase-Poisson & $\phi\mu_i$ & $\hat\phi = 130{,}53$ & 19 & -- & -- & -- & 0,9687 & 1,0000 \\
+Binomial Negativa (NB2) & $\mu_i + \alpha\mu_i^2$ & $\hat\alpha = 0{,}5785$ & 19 & $-$30.756,03 & 61.550,06 & 61.678,04 & 1,0870 & 1,2495 \\
 \bottomrule
 \end{tabular}%
 }

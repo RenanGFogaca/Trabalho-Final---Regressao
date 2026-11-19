@@ -1,0 +1,22 @@
+\begin{table}[htbp]
+\centering
+\caption{Decomposição do erro quadrático esperado da taxa prevista por bootstrap paramétrico (200 réplicas). Fração redutível: (viés$^2$ + variância) / erro total.}
+\label{tab:vies_variancia}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Conjunto de pontos & $K$ & Viés$^2$ & Variância & Viés$^2$ + var. & Ruído & Fração redutível \\
+\midrule
+Meses de treino (interpolação) & 0 & 10,29 & 2,29 & 12,58 & 675,4 & 1,83\% \\
+ & 1 & 5,04 & 2,51 & 7,56 & 675,4 & 1,11\% \\
+ & 2 & 4,81 & 2,73 & 7,54 & 675,4 & 1,10\% \\
+ & 3 & 0,93 & 2,93 & 3,85 & 675,4 & 0,57\% \\
+ & 4 & 0,09 & 3,13 & 3,22 & 675,4 & 0,47\% \\
+Meses de teste (extrapolação) & 0 & 12,80 & 2,32 & 15,12 & 721,7 & 2,05\% \\
+ & 1 & 8,89 & 3,01 & 11,90 & 721,7 & 1,62\% \\
+ & 2 & 8,85 & 3,85 & 12,70 & 721,7 & 1,73\% \\
+ & 3 & 38,19 & 5,42 & 43,61 & 721,7 & 5,70\% \\
+ & 4 & 122,90 & 14,64 & 137,54 & 721,7 & 16,01\% \\
+\bottomrule
+\end{tabular}
+\end{table}

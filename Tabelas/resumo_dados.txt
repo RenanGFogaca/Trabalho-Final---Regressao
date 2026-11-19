@@ -1,0 +1,44 @@
+CÉLULAS AUSENTES (município-meses sem nenhuma multa registrada no DETRAN-SP)
+
+Grade completa: 645 municípios x 12 meses = 7740 células
+Células com registro (df_final, Y >= 1): 7477
+Células ausentes (Y = 0): 263 (3.40%)
+Municípios com ao menos um mês ausente: 107
+
+Meses ausentes por município afetado:
+meses ausentes
+1    42
+2    19
+3    21
+4    11
+5     8
+6     6
+
+Células ausentes por período:
+PERIODO
+2025-11    19
+2025-12    25
+2026-01    20
+2026-02    26
+2026-03    17
+2026-04    23
+2026-05    23
+2026-06    29
+2026-07    30
+2026-08    18
+2026-09    19
+2026-10    14
+
+População (Censo 2022) dos municípios afetados x todos os municípios:
+       afetados       todos
+count     107.0       645.0
+mean     5126.0     68855.0
+std      8137.0    464421.0
+min       907.0       907.0
+25%      2286.0      5466.0
+50%      3165.0     13163.0
+75%      5411.0     38324.0
+max     79484.0  11451999.0
+
+O modelo principal é condicional a Y >= 1 (df_final). O painel completo, com Y = 0 nas células
+ausentes, está em Dados/df_painel_completo.parquet.

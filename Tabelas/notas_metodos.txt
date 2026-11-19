@@ -1,0 +1,89 @@
+NOTAS DE MÉTODOS (texto para a seção de Métodos do relatório; gerado pelos scripts)
+
+### Processamento.py
+Unidade amostral: município x mês (nov/2025 a out/2026), com Y = total de multas lavradas (soma de QTDE na base
+de infrações lavradas do DETRAN-SP). As covariáveis são proporções das multas do próprio município-mês: placas de
+outra UF, utilitários/pesados e motocicletas. Exposição: população residente do Censo 2022 (IBGE), fixa no tempo.
+A base de modelagem contém apenas os 7477 município-meses com ao menos uma multa; os 263
+município-meses sem registro (107 municípios, quase todos pequenos) não têm as proporções definidas
+(0/0), de modo que os modelos são condicionais a Y >= 1. O painel completo com Y = 0 nessas células está em
+Dados/df_painel_completo.parquet e a sensibilidade ao truncamento em zero é avaliada em Modelagem.py.
+
+### EDA.py
+Divisão temporal, feita antes de qualquer teste: treino = nov/2025 a
+ago/2026 (6220 obs.) e teste = set/2026 e
+out/2026 (1257 obs.). VIF, Poisson preliminar e teste de Cameron-Trivedi usam só o treino.
+VIF: covariáveis numéricas com intercepto na matriz de regressão (linha do intercepto omitida da tabela); os
+efeitos fixos de mesorregião não entram no cálculo.
+Superdispersão: Pearson Chi2 / gl do Poisson preliminar = 130,5. Teste de Cameron e Trivedi
+(1990): MQO sem intercepto de [(y - mu)^2 - y] / mu em mu, com alpha_CT = 0,0968 (t = 84,7).
+O alpha_CT é uma média dos alpha_i individuais ponderada por mu_i^2 e, por isso, dominado pelos maiores
+municípios: a capital responde por 99,1% de sum(mu_i^2) e, sem ela, alpha_CT = 0,3544.
+O teste serve para rejeitar a Poisson; o alpha do modelo é o de máxima verossimilhança (0,5785).
+Kruskal-Wallis (descritivo, base completa): a taxa por 10 mil hab. difere entre mesorregiões
+(H = 495,4, p < 0,001) e entre meses (H = 69,3, p < 0,001).
+
+### Graf_Tabela.py
+Figura 2(b) (funil): taxa média de cada município nos 12 meses do painel completo (meses sem registro com
+Y = 0) contra a população; limites de 95% de uma Poisson com a taxa estadual agregada
+(56,37 multas por 10 mil hab. por mês). 97% dos municípios ficam fora dos
+limites, o que indica superdispersão entre municípios. Figura 2(a): a inclinação de MQO de log(Y) em log(N) é
+0,977 (EP 0,008), contra o valor 1 implícito no offset.
+Figura 3: taxa agregada (soma de Y / soma de N) por decil de cada proporção, sem a capital; o IC de 95% usa a
+variância linearizada do estimador de razão, sum((y - r n)^2) / (sum n)^2, sem supor Poisson.
+Tabela de superdispersão: média de r_P^2 por mesorregião do Poisson preliminar com offset, ajustado no treino.
+
+### Modelagem.py
+Estimação: NB2 por máxima verossimilhança (beta e alpha conjuntamente); para EP, testes de Wald e diagnóstico usa-se
+o MLG BN com alpha fixado em alpha_hat = 0,5785, que tem as mesmas estimativas de beta.
+Base de inferência única: EP, valores-p e IC agrupados por município (645 grupos), porque cada município
+aparece em vários meses. Nas proporções, o IRR é reportado por 10 pontos percentuais, exp(0,1 beta); nas
+mesorregiões, por categoria em relação a ARACATUBA. A taxa de referência exp(beta0)*10^4 vale
+24,4 multas por 10 mil hab. por mês (mesorregião de referência,
+proporções iguais a zero).
+Ligação canônica: com alpha fixo, a ligação canônica restringe eta < 0 e não admite offset; log(N) entra como
+covariável e alpha é estimado pela verossimilhança perfilada.
+Sazonalidade: harmônicos sen/cos e efeitos fixos de mês comparados por TRV e por Wald agrupado; com um único ano
+de dados, os efeitos de mês não separam sazonalidade recorrente de choques do próprio mês. Na figura 6 e na tabela
+de efeitos, os efeitos são centrados na média dos meses de treino.
+Sensibilidade: Poisson e NB2 reajustados sem a capital e BN truncada em zero
+(ajustada). Teste do offset: log(N) livre, H0: beta = 1 por Wald
+agrupado e por TRV. Teste de Pregibon: eta_hat^2 (preditor ajustado sem offset) como covariável, Wald agrupado.
+Seleção: retirada de cada termo com alpha reestimado (TRV, Wald agrupado, Delta AIC e Delta BIC).
+
+### Diagnostico.py
+Diagnóstico no treino para a NB2 principal, a NB2 com harmônicos e o Poisson, como MLG com alpha fixado em alpha_hat.
+Resíduos: componente do desvio r_D, desvio padronizado r_D* = r_D / sqrt(1 - h_ii), com h_ii da matriz chapéu do
+MLG ponderado, e resíduo quantílico aleatorizado de Dunn e Smyth (1996), r_Q = Phi^(-1)(u), u ~ U(F(y - 1), F(y)),
+com semente fixa. Envelope meio-normal (Atkinson, 1985; Paula, 2004): 100 amostras Y* do modelo ajustado,
+reajuste com a mesma matriz de planejamento e offset, quantis 2,5%, 50% e 97,5% de |r_D*| ordenado; posições
+teóricas Phi^(-1)((i + n - 1/8) / (2n + 1/2)). Pontos fora do envelope: NB2 62,1%, NB2 +
+harmônicos 66,7%, Poisson 100,0%. Influência: alavancagem com corte
+2p/n = 0,0058 e distância de Cook com corte 4/n = 0,00064. As simulações tratam as
+observações como independentes e geram zeros, embora a base só contenha Y >= 1.
+
+### avaliacao.py
+Base de teste: 1257 observações de set/2026 e out/2026, previstas com os parâmetros estimados em todo o
+treino. A versão com efeitos fixos de mês não prevê meses ausentes do treino e fica de fora do teste.
+Validação cruzada: 10-fold repetida 5 vezes (semente 2026) no treino. Cada fold reúne
+municípios inteiros (todos os seus meses), estratificados por mesorregião, e as partições são as mesmas para todos
+os modelos, de modo que as comparações são pareadas por fold; todos os parâmetros, inclusive alpha, são
+reestimados nos 9 folds de ajuste. Média de 620 observações por fold de validação.
+Log-score: -2 log L preditivo, com a log-verossimilhança da distribuição ajustada avaliada nas observações fora do
+ajuste; Delta é a diferença para o melhor modelo da comparação no mesmo fold (ou no teste). Por ser fora da
+amostra, o log-score já penaliza o sobreajuste, e AIC/BIC ficam restritos ao ajuste no treino.
+RMSE e MAE: erro de previsão da taxa por 10 mil habitantes, (y_i - mu_i_hat) / N_i * 10^4. Cobertura: proporção das
+observações dentro do intervalo de predição de 95% (quantis 2,5% e 97,5% da distribuição preditiva); o
+quase-Poisson não especifica distribuição e não tem log-score nem intervalo. Poisson e quase-Poisson têm a mesma
+média prevista.
+Ligação canônica: só define a média quando eta < 0. Nos folds em que a validação contém municípios grandes, isso
+falha para 105 observações (13 folds; CAMPINAS, PIRACICABA, RIO CLARO, SAO JOSE DOS CAMPOS, SAO PAULO),
+retiradas da avaliação de todos os modelos nesses folds para manter a comparação.
+Curva de complexidade: NB2 com K pares de harmônicos sen/cos de frequência k/12 (k = 1..K), K = 0..4;
+erro medido pela -log-verossimilhança média por observação e pelo RMSE da taxa.
+Viés-variância: bootstrap paramétrico com 200 réplicas. Processo gerador: NB2 com efeitos fixos dos 12
+meses ajustada em treino e teste (alpha = 0,5716). Em cada réplica as contagens dos meses de treino
+são simuladas e os modelos reajustados; viés^2 e variância das previsões da taxa são medidos em relação à taxa
+verdadeira, nos meses de treino (interpolação) e de teste (extrapolação), e o ruído é Var(Y_i)/N_i^2. A simulação
+não reproduz a correlação entre os meses de um mesmo município.
+

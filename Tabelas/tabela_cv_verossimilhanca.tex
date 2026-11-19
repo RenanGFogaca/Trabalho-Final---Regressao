@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\caption{Log-score na validação cruzada 10-fold $\times$ 5: média (DP) nos 50 folds; $\Delta$ pareado em relação ao melhor modelo do fold. A ligação canônica não define a média para 105 observações de validação, retiradas de todos os modelos nesses folds.}
+\label{tab:cv_verossimilhanca}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+Modelo & $-2\log L$ & $\Delta(-2\log L)$ & Menor $-2\log L$ (folds) \\
+\midrule
+Poisson & 71.006,98 (19.457,26) & 64.884,39 (19.367,17) & 0/50 \\
+Binomial Negativa (NB2), ligação log & 6.122,59 (220,30) & 0,00 (0,00) & 50/50 \\
+Binomial Negativa, ligação canônica & 6.692,69 (217,12) & 570,10 (105,22) & 0/50 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
