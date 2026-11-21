@@ -1,5 +1,0 @@
-TESTE DE SUPERDISPERSAO (CAMERON & TRIVEDI, 1990)
-Pearson Chi2 / df: 139.4552
-Parametro de Dispersao (alpha): 0.1015
-Estatistica t: 94.2812
-p-valor: 0.0000e+00
