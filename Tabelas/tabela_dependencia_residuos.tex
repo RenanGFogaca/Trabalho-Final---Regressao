@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\caption{Dependência dos resíduos entre os meses de um município (treino; 645 municípios). CCI: correlação intraclasse pela ANOVA de um fator; IC de 95\% por bootstrap de municípios (500 réplicas). Sob independência, os dois valores seriam próximos de 0.}
+\label{tab:dependencia_residuos}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Modelo & CCI de $r_Q$ (município) & Autocorrelação de $r_Q$, meses consecutivos & Pares & $r_Q$ médio da capital & $r_D^*$ da capital \\
+\midrule
+NB2 principal & 0,462 [0,399; 0,520] & 0,531 [0,470; 0,586] & 5.430 & 5,82 & 3,80 a 7,03 \\
+NB2 + harmônicos & 0,465 [0,403; 0,525] & 0,524 [0,464; 0,580] & 5.430 & 5,80 & 4,04 a 6,77 \\
+Poisson & 0,520 [0,480; 0,556] & 0,604 [0,568; 0,637] & 5.430 & 3,76 & $-$151,81 a 134,57 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

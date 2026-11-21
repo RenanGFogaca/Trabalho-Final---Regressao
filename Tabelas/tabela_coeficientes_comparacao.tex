@@ -1,31 +1,42 @@
 \begin{table}[htbp]
 \centering
-\caption{Estimativas do Poisson e da NB2 (ligação log, offset, treino), com EP e valores-$p$ agrupados por município. O quase-Poisson tem as mesmas estimativas do Poisson e, com EP agrupados, os mesmos EP.}
+\caption{Estimativas do Poisson e da NB2 (ligação log, $\log N_i$ como covariável, treino), com EP e valores-$p$ agrupados por município. O quase-Poisson tem as mesmas estimativas do Poisson e, com EP agrupados, os mesmos EP. Para $\log N_i$, o valor-$p$ é de $H_0$: $\beta_{\log N} = 1$ (offset).}
 \label{tab:coeficientes_comparacao}
-\small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lrrrr}
 \toprule
  & \multicolumn{2}{c}{Poisson} & \multicolumn{2}{c}{Binomial Negativa (NB2)} \\
  & Estimativa (EP) & Valor-$p$ & Estimativa (EP) & Valor-$p$ \\
 \midrule
-Intercepto ($\beta_0$) & $-$4,7818 (0,2449) & $<$0,001 & $-$6,0145 (0,1092) & $<$0,001 \\
-Prop. placas de outra UF ($\beta_1$) & 1,4350 (0,2829) & $<$0,001 & 0,4760 (0,2387) & 0,046 \\
-Prop. utilitários/pesados ($\beta_2$) & 0,8864 (0,2463) & $<$0,001 & 0,2594 (0,1458) & 0,075 \\
-Prop. motocicletas ($\beta_3$) & $-$2,8921 (0,3688) & $<$0,001 & $-$0,1620 (0,0977) & 0,097 \\
-Meso.: ARARAQUARA & 0,2225 (0,2356) & 0,345 & 0,6770 (0,1455) & $<$0,001 \\
-Meso.: ASSIS & 0,4952 (0,2491) & 0,047 & 0,6470 (0,1588) & $<$0,001 \\
-Meso.: BAURU & 0,1236 (0,2051) & 0,547 & 0,3116 (0,1190) & 0,009 \\
-Meso.: CAMPINAS & $-$0,0733 (0,2591) & 0,777 & 0,4271 (0,1338) & 0,001 \\
-Meso.: ITAPETININGA & $-$0,2838 (0,2356) & 0,228 & 0,0641 (0,1683) & 0,703 \\
-Meso.: LITORAL SUL PAULISTA & 0,1817 (0,2473) & 0,463 & 0,5518 (0,1565) & $<$0,001 \\
-Meso.: MACRO METROPOLITANA PAULISTA & $-$0,0832 (0,2515) & 0,741 & 0,0209 (0,1737) & 0,904 \\
-Meso.: MARILIA & 0,2419 (0,2614) & 0,355 & 0,5249 (0,1306) & $<$0,001 \\
-Meso.: METROPOLITANA DE SAO PAULO & 0,7352 (0,2321) & 0,002 & 0,0790 (0,1508) & 0,600 \\
-Meso.: PIRACICABA & 0,3419 (0,2317) & 0,140 & 0,5819 (0,1812) & 0,001 \\
-Meso.: PRESIDENTE PRUDENTE & 0,1042 (0,2468) & 0,673 & 0,3532 (0,1234) & 0,004 \\
-Meso.: RIBEIRAO PRETO & 0,0326 (0,2224) & 0,883 & 0,2256 (0,1320) & 0,087 \\
-Meso.: SAO JOSE DO RIO PRETO & $-$0,2906 (0,2298) & 0,206 & 0,1298 (0,1082) & 0,230 \\
-Meso.: VALE DO PARAIBA PAULISTA & $-$0,0715 (0,2277) & 0,754 & 0,0958 (0,1330) & 0,472 \\
+Intercepto ($\beta_0$) & $-$6,6808 (0,4315) & $<$0,001 & $-$3,2222 (0,5393) & $<$0,001 \\
+$\log(N_i)$ & 1,1692 (0,0277) & $<$0,001 & 0,7838 (0,0569) & $<$0,001 \\
+Prop. placas de outra UF: termo linear & $-$8,5958 (7,9513) & 0,280 & 3,0703 (2,3687) & 0,195 \\
+Prop. placas de outra UF: termo não linear 1 & 358,3691 (219,1463) & 0,102 & $-$178,0881 (70,3810) & 0,011 \\
+Prop. placas de outra UF: termo não linear 2 & $-$612,2775 (363,0892) & 0,092 & 306,0916 (118,5506) & 0,010 \\
+I(Prop. placas de outra UF = 0) & $-$0,5006 (0,2098) & 0,017 & $-$0,6058 (0,0994) & $<$0,001 \\
+Prop. utilitários/pesados: termo linear & $-$2,6299 (1,5969) & 0,100 & 1,5432 (0,8226) & 0,061 \\
+Prop. utilitários/pesados: termo não linear 1 & 102,2455 (23,4594) & $<$0,001 & $-$15,9290 (13,3584) & 0,233 \\
+Prop. utilitários/pesados: termo não linear 2 & $-$220,8100 (48,2474) & $<$0,001 & 27,3427 (26,7125) & 0,306 \\
+I(Prop. utilitários/pesados = 0) & $-$0,5251 (0,1384) & $<$0,001 & $-$0,5919 (0,0637) & $<$0,001 \\
+Prop. motocicletas: termo linear & $-$2,5841 (0,7502) & $<$0,001 & $-$0,8065 (0,3213) & 0,012 \\
+Prop. motocicletas: termo não linear 1 & 1,8802 (2,1428) & 0,380 & 0,4920 (0,8030) & 0,540 \\
+Prop. motocicletas: termo não linear 2 & 1,9107 (7,2770) & 0,793 & 0,3660 (2,9407) & 0,901 \\
+I(Prop. motocicletas = 0) & $-$1,1278 (0,2130) & $<$0,001 & $-$0,9598 (0,0869) & $<$0,001 \\
+Meso.: ARARAQUARA & 0,2517 (0,2593) & 0,332 & 0,4053 (0,1079) & $<$0,001 \\
+Meso.: ASSIS & 0,6152 (0,2212) & 0,005 & 0,3861 (0,1002) & $<$0,001 \\
+Meso.: BAURU & 0,2012 (0,2094) & 0,337 & 0,1787 (0,0925) & 0,053 \\
+Meso.: CAMPINAS & $-$0,1809 (0,2816) & 0,521 & 0,1920 (0,1108) & 0,083 \\
+Meso.: ITAPETININGA & $-$0,0805 (0,2264) & 0,722 & $-$0,0563 (0,1162) & 0,628 \\
+Meso.: LITORAL SUL PAULISTA & 0,3922 (0,2519) & 0,119 & 0,2207 (0,1401) & 0,115 \\
+Meso.: MACRO METROPOLITANA PAULISTA & $-$0,0753 (0,2356) & 0,749 & $-$0,0924 (0,1420) & 0,515 \\
+Meso.: MARILIA & 0,3417 (0,2901) & 0,239 & 0,4602 (0,1442) & 0,001 \\
+Meso.: METROPOLITANA DE SAO PAULO & $-$0,0611 (0,2233) & 0,784 & 0,2096 (0,1279) & 0,101 \\
+Meso.: PIRACICABA & 0,2430 (0,2579) & 0,346 & 0,3122 (0,1213) & 0,010 \\
+Meso.: PRESIDENTE PRUDENTE & 0,3338 (0,2989) & 0,264 & 0,1847 (0,0917) & 0,044 \\
+Meso.: RIBEIRAO PRETO & 0,0487 (0,2151) & 0,821 & 0,0227 (0,0991) & 0,819 \\
+Meso.: SAO JOSE DO RIO PRETO & $-$0,1293 (0,3353) & 0,700 & 0,0894 (0,0801) & 0,264 \\
+Meso.: VALE DO PARAIBA PAULISTA & $-$0,2104 (0,2298) & 0,360 & $-$0,0042 (0,1029) & 0,968 \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}

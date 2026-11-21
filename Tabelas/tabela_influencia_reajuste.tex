@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\caption{NB2 reajustada ($\alpha$ reestimado) sem as observações e os municípios mais influentes (treino). Valor-$p$ do Wald agrupado do bloco de cada proporção (spline + indicadora de zero) e IRR da indicadora de proporção nula com IC 95\% agrupado. Municípios das 10 obs. de maior Cook: IACRI, SAO PAULO. Mais influentes nas proporções (maior distância de Cook do bloco): SAO PAULO, IACRI, VARGEM, SAO MIGUEL ARCANJO, AGUAS DE SAO PEDRO, SANTA FE DO SUL, BORACEIA, PRESIDENTE VENCESLAU, SARUTAIA, BARAO DE ANTONINA.}
+\label{tab:influencia_reajuste}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+\multicolumn{2}{c}{} & \multicolumn{2}{c}{Prop. placas de outra UF} & \multicolumn{2}{c}{Prop. utilitários/pesados} & \multicolumn{2}{c}{Prop. motocicletas} &  \\
+Cenário & $n$ & Valor-$p$ do bloco & IRR de I(zero) & Valor-$p$ do bloco & IRR de I(zero) & Valor-$p$ do bloco & IRR de I(zero) & $\hat\alpha$ \\
+\midrule
+Completo & 6.220 & $<$0,001 & 0,546 [0,449; 0,663] & $<$0,001 & 0,553 [0,488; 0,627] & $<$0,001 & 0,383 [0,323; 0,454] & 0,4062 \\
+Sem as 10 obs. de maior Cook & 6.210 & $<$0,001 & 0,491 [0,426; 0,565] & $<$0,001 & 0,537 [0,478; 0,604] & $<$0,001 & 0,392 [0,328; 0,468] & 0,3762 \\
+Sem os 2 municípios dessas obs. & 6.200 & $<$0,001 & 0,471 [0,415; 0,535] & $<$0,001 & 0,527 [0,469; 0,592] & $<$0,001 & 0,428 [0,365; 0,502] & 0,3657 \\
+Sem os 10 municípios mais influentes nas proporções & 6.120 & $<$0,001 & 0,486 [0,433; 0,545] & $<$0,001 & 0,521 [0,464; 0,584] & $<$0,001 & 0,434 [0,370; 0,508] & 0,3561 \\
+Sem as obs. com Cook $>$ 4/n & 5.718 & $<$0,001 & 0,476 [0,431; 0,525] & $<$0,001 & 0,507 [0,459; 0,560] & $<$0,001 & 0,438 [0,392; 0,489] & 0,2613 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

@@ -1,4 +1,8 @@
 """
+
+Renan Gabriel Fogaça 21/11/2026
+
+
 Executa o pipeline completo na ordem correta e para no primeiro erro.
 
 Uso:

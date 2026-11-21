@@ -1,15 +1,15 @@
 TESTE DE SUPERDISPERSÃO (CAMERON E TRIVEDI, 1990), base de treino (n = 6220)
-Poisson preliminar com a fórmula do modelo principal e offset log(N).
+Poisson preliminar com a fórmula e a exposição do modelo principal (log(N) livre).
 
-Pearson Chi2 / gl: 130,5283
+Pearson Chi2 / gl: 92,8636
 Regressão auxiliar (MQO sem intercepto): z = [(y - mu)^2 - y] / mu = alpha * mu + erro
-Parâmetro de dispersão (alpha de Cameron-Trivedi): 0,0968
-Estatística t: 84,7423
+Parâmetro de dispersão (alpha de Cameron-Trivedi): 0,0372
+Estatística t: 48,7725
 p-valor < 0,001
 
-Observação: o alpha de Cameron-Trivedi (0,0968) difere do alpha de máxima verossimilhança da
-NB2 (0,5785, Modelagem.py). A regressão auxiliar dá alpha_CT = sum(z_i mu_i) / sum(mu_i^2),
+Observação: o alpha de Cameron-Trivedi (0,0372) difere do alpha de máxima verossimilhança da
+NB2 (0,4062, Modelagem.py). A regressão auxiliar dá alpha_CT = sum(z_i mu_i) / sum(mu_i^2),
 uma média dos alpha_i = z_i / mu_i individuais ponderada por mu_i^2, de modo que a estimativa é dominada
-pelos municípios com mu grande: só a capital responde por 99,1% de sum(mu_i^2) e, sem
-ela, alpha_CT = 0,3544. O teste serve para rejeitar alpha = 0 (Poisson); o alpha usado
+pelos municípios com mu grande: só a capital responde por 99,6% de sum(mu_i^2) e, sem
+ela, alpha_CT = 0,2378. O teste serve para rejeitar alpha = 0 (Poisson); o alpha usado
 no modelo é o de máxima verossimilhança, estimado junto com os coeficientes da NB2.

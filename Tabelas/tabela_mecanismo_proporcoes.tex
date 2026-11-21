@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\caption{NB2 linear $\times$ splines + indicadoras de zero em cenários que enfraquecem o vínculo entre as proporções e as multas do próprio mês (treino). $\Delta$: linear menos splines (positivo favorece as splines). A restrição é pela população, e não por $Y$, para não selecionar pela resposta.}
+\label{tab:mecanismo_proporcoes}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Cenário & $n$ & Municípios & TRV (gl) & Valor-$p$ & Valor-$p$ Wald agrup. & $\Delta$AIC & $\Delta$BIC & Maior $|\bar r_Q|$, linear & Maior $|\bar r_Q|$, splines + I(zero) \\
+\midrule
+Todos os municípios & 6.220 & 645 & 2.349,30 (9) & $<$0,001 & $<$0,001 & 2.331,3 & 2.270,7 & 0,82 & 0,17 \\
+População $\geq$ 20 mil hab. & 2.514 & 252 & 664,60 (9) & $<$0,001 & $<$0,001 & 646,6 & 594,1 & 0,66 & 0,18 \\
+Com mês anterior: proporções do mês & 5.430 & 645 & 2.012,67 (9) & $<$0,001 & $<$0,001 & 1.994,7 & 1.935,3 & 0,73 & 0,15 \\
+Com mês anterior: proporções do mês anterior & 5.430 & 645 & 709,82 (9) & $<$0,001 & $<$0,001 & 691,8 & 632,4 & 0,49 & 0,10 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

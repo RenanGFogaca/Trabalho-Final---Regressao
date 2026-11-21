@@ -1,5 +1,24 @@
+# Dados brutos do DETRAN-SP (baixados manualmente; o pipeline usa os .parquet)
 Dados/*.csv
-__pycache__/
 Dados/df_detran.csv
 Dados/**/*.csv
 Dados/**/*.zip
+
+# Versões anteriores das saídas
+_antes/**
+
+# Configurações locais de ferramentas e do editor
+.claude/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Sistema operacional
+Thumbs.db
+desktop.ini
+.DS_Store

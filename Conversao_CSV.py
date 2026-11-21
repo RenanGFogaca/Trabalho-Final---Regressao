@@ -1,4 +1,6 @@
 """
+Renan Gabriel Fogaça 21/11/2026
+
 Conversão dos CSVs de multas lavradas (DETRAN-SP) para parquet.
 
 Os CSVs originais não são versionados no GitHub (ver .gitignore); apenas os

@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\caption{Forma funcional das proporções na NB2 (treino): indicadora de proporção nula e spline cúbica restrita com 4 nós (2 termos não lineares por proporção). Testes contra a forma linear; última coluna: maior média de $r_Q$ entre os decis das três proporções (próxima de 0 sob o modelo correto).}
+\label{tab:forma_funcional}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Forma das proporções & Parâm. & AIC & BIC & TRV (gl) & Valor-$p$ & Wald agrup. (gl) & Valor-$p$ agrup. & Maior $|\bar r_Q|$ por decil \\
+\midrule
+Linear (versão anterior) & 20 & 61.537,01 & 61.671,72 & -- & -- & -- & -- & 0,82 \\
+Linear + I(zero) & 23 & 59.269,07 & 59.423,98 & 2.273,95 (3) & $<$0,001 & 707,19 (3) & $<$0,001 & 0,14 \\
+Splines & 26 & 59.857,21 & 60.032,33 & 1.691,80 (6) & $<$0,001 & 431,41 (6) & $<$0,001 & 0,39 \\
+Splines + I(zero) (principal) & 29 & 59.205,71 & 59.401,04 & 2.349,30 (9) & $<$0,001 & 876,46 (9) & $<$0,001 & 0,18 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

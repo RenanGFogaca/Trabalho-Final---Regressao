@@ -1,4 +1,6 @@
 """
+Renan Gabriel Fogaça 21/11/2026
+
 Análise exploratória confirmatória: divisão treino/teste, colinearidade (VIF), superdispersão
 (Cameron e Trivedi, 1990) e heterogeneidade espacial e temporal (Kruskal-Wallis).
 
@@ -17,12 +19,11 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 import statsmodels.api as sm
-import statsmodels.formula.api as smf
 from statsmodels.stats.outliers_influence import variance_inflation_factor
 
-from comum import (PASTA_DADOS, PASTA_TABELAS, CAPITAL, COVARIAVEIS, rotulo, rotulo_periodo, num, salvar_latex,
-                   registrar_notas)
-from Modelagem import FORMULA, ajusta_nb2
+from comum import (PASTA_DADOS, PASTA_TABELAS, CAPITAL, COVARIAVEIS, ROTULOS_CURTOS, rotulo_periodo, num,
+                   salvar_latex, registrar_notas)
+from Modelagem import FORMULA, EXPOSICAO, NOMES_EXPOSICAO, ajusta_nb2, glm_poisson, adiciona_termos_proporcoes
 
 
 # 1. LEITURA E CHECAGENS DA BASE
@@ -57,6 +58,8 @@ df_treino = df[df['SPLIT'] == 'TREINO'].reset_index(drop=True)
 df_teste = df[df['SPLIT'] == 'TESTE'].reset_index(drop=True)
 df_treino.to_parquet(os.path.join(PASTA_DADOS, "df_treino.parquet"), index=False)
 df_teste.to_parquet(os.path.join(PASTA_DADOS, "df_teste.parquet"), index=False)
+# Termos das proporções no preditor principal (splines e indicadoras de zero); os nós vêm do treino recém-gravado
+df_treino = adiciona_termos_proporcoes(df_treino)
 
 print(f"\nPeríodos: {rotulo_periodo(periodos[0])} a {rotulo_periodo(periodos[-1])} ({len(periodos)} meses)")
 print(f"Treino: {len(df_treino)} observações ({len(df_treino) / len(df):.1%}), "
@@ -76,7 +79,7 @@ print("\nVIF (treino):")
 print(vif.round(3).to_string())
 
 salvar_latex(
-    pd.DataFrame({'Covariável': [rotulo(c) for c in vif.index], 'VIF': [num(v) for v in vif]}),
+    pd.DataFrame({'Covariável': [ROTULOS_CURTOS[c] for c in vif.index], 'VIF': [num(v) for v in vif]}),
     "tabela_vif.tex",
     caption=f"Fator de inflação da variância (VIF) das covariáveis numéricas, calculado no treino "
             f"(n = {num(len(df_treino), 0)}).",
@@ -91,7 +94,7 @@ def p_texto(p):
     return "< 0,001" if p < 0.001 else "= " + num(p, 3)
 
 
-modelo_poi = smf.glm(FORMULA, data=df_treino, family=sm.families.Poisson(), offset=df_treino['LOG_POP']).fit()
+modelo_poi = glm_poisson(FORMULA, df_treino)   # preditor e exposição do modelo principal
 mu_hat = modelo_poi.fittedvalues
 y = df_treino['TOTAL_MULTAS']
 phi_amostral = modelo_poi.pearson_chi2 / modelo_poi.df_resid
@@ -123,7 +126,7 @@ else:
 
 with open(os.path.join(PASTA_TABELAS, "teste_superdispersao.txt"), "w", encoding="utf-8") as f:
     f.write(f"TESTE DE SUPERDISPERSÃO (CAMERON E TRIVEDI, 1990), base de treino (n = {len(df_treino)})\n")
-    f.write("Poisson preliminar com a fórmula do modelo principal e offset log(N).\n\n")
+    f.write(f"Poisson preliminar com a fórmula e a exposição do modelo principal ({NOMES_EXPOSICAO[EXPOSICAO]}).\n\n")
     f.write(f"Pearson Chi2 / gl: {num(phi_amostral, 4, milhar=False)}\n")
     f.write("Regressão auxiliar (MQO sem intercepto): z = [(y - mu)^2 - y] / mu = alpha * mu + erro\n")
     f.write(f"Parâmetro de dispersão (alpha de Cameron-Trivedi): {num(alpha_ct, 4)}\n")
@@ -157,17 +160,34 @@ fundamentacao_latex = r"""
 Com base nos diagnósticos estatísticos efetuados na Análise Exploratória de Dados:
 \begin{enumerate}
     \item \textbf{Componente Aleatório:} A variável resposta $Y_i$ consiste na contagem mensal de infrações lavradas no município $i$. Dada a constatação empírica de superdispersão amostral expressiva ($\phi = \chi^2 / \text{gl} \gg 1$ e teste de Cameron \& Trivedi com $p < 0{,}05$), a distribuição de Poisson é insuficiente para acomodar a variância residual. Logo, define-se como modelo principal a distribuição Binomial Negativa (tipo NB2), cuja variância é quadrática na média: $\mathrm{Var}(Y_i) = \mu_i + \alpha \mu_i^2$, com $\alpha > 0$.
-    \item \textbf{Offset e Padronização Populacional:} Como municípios mais populosos naturalmente acumulam maior volume absoluto de veículos autuados, a exposição é dada pela população residente $N_i$ (Censo IBGE 2022). O modelo especifica a taxa média $\lambda_i = \mu_i / N_i$. No preditor log-linear, isto equivale a introduzir o offset fixo $\log(N_i)$ com coeficiente restrito a 1:
+<<EXPOSICAO>>
+    \item \textbf{Componente Sistemático:} O preditor linear $\eta_i$ incorpora a proporção das multas do município-mês aplicadas a veículos com placas de outras unidades federativas ($x_{i1}$), a utilitários/pesados ($x_{i2}$) e a motocicletas ($x_{i3}$), além de efeitos fixos regionais por mesorregião paulista para capturar heterogeneidade espacial não observada. Como a análise de resíduos mostrou que a forma linear é inadequada, cada proporção entra por uma spline cúbica restrita $f_j$ com quatro nós (um termo linear e dois não lineares; Harrell, 2015) e por uma indicadora de proporção nula, que ocorre em 9\% a 43\% dos município-meses:
     \[
-        \log(\mu_i) = \log(N_i) + \eta_i = \log(N_i) + \mathbf{x}_i^\top \boldsymbol{\beta}
+        \eta_i = \beta_0 + \sum_{j=1}^{3} \left[ f_j(x_{ij}) + \delta_j \mathbb{I}(x_{ij} = 0) \right] + \sum_{k=2}^{K} \gamma_k \mathbb{I}(\text{Mesorregi\~ao}_i = k)
     \]
-    \item \textbf{Componente Sistemático:} O preditor linear $\eta_i$ incorpora a proporção de veículos com placas de outras unidades federativas ($\text{PROP\_OUTRA\_UF}_i$), o percentual de veículos utilitários/pesados ($\text{PROP\_UTILITARIOS}_i$), o percentual de motocicletas ($\text{PROP\_MOTOS}_i$) e efeitos fixos regionais por mesorregião paulista para capturar heterogeneidade espacial não observada:
-    \[
-        \eta_i = \beta_0 + \beta_1 \text{PROP\_OUTRA\_UF}_i + \beta_2 \text{PROP\_UTILITARIOS}_i + \beta_3 \text{PROP\_MOTOS}_i + \sum_{k=2}^{K} \gamma_k \mathbb{I}(\text{Mesorregi\~ao}_i = k)
-    \]
-    \item \textbf{Função de Ligação:} Utiliza-se a ligação logarítmica, $g(\mu_i) = \log(\mu_i)$. Ressalta-se que ela não é a ligação canônica da Binomial Negativa: com $\alpha$ fixo, a ligação canônica é $g(\mu_i) = \log\{\alpha\mu_i / (1 + \alpha\mu_i)\}$, que restringe o preditor a $\eta_i < 0$. Sob a ligação canônica, somar $\log(N_i)$ ao preditor não torna $\mu_i$ proporcional a $N_i$, de modo que a exposição populacional não pode ser tratada como offset e o modelo deixa de descrever uma taxa. A ligação log assegura $\mu_i > 0$ em todo o domínio, incorpora a exposição como offset e permite a interpretação direta dos coeficientes na forma de Razão de Taxas de Incidência ($\text{IRR} = \exp(\beta_j)$). Como verificação, ajustou-se também o modelo com a ligação canônica, incluindo $\log(N_i)$ como covariável; a comparação por AIC e BIC é apresentada na Tabela~\ref{tab:comparacao_ligacao}.
+    Os coeficientes de cada bloco só têm interpretação em conjunto; o efeito de cada proporção é apresentado como razão de taxas em pontos da sua distribuição, em relação à mediana.
+    \item \textbf{Função de Ligação:} Utiliza-se a ligação logarítmica, $g(\mu_i) = \log(\mu_i)$. Ressalta-se que ela não é a ligação canônica da Binomial Negativa: com $\alpha$ fixo, a ligação canônica é $g(\mu_i) = \log\{\alpha\mu_i / (1 + \alpha\mu_i)\}$, que restringe o preditor a $\eta_i < 0$. <<LIGACAO_EXPOSICAO>> e permite a interpretação dos efeitos na forma de Razão de Taxas de Incidência ($\text{IRR} = \exp(\eta_i - \eta_{i'})$ entre dois perfis de covariáveis; $\exp(\beta_j)$ para uma indicadora). Como verificação, ajustou-se também o modelo com a ligação canônica, incluindo $\log(N_i)$ como covariável; a comparação por AIC e BIC é apresentada na Tabela~\ref{tab:comparacao_ligacao}.
 \end{enumerate}
 """
+
+# Exposição populacional: o texto segue a especificação do modelo principal (Modelagem.EXPOSICAO)
+TEXTO_EXPOSICAO = {
+    'livre': r"""    \item \textbf{Exposição Populacional:} Como municípios mais populosos naturalmente acumulam maior volume absoluto de veículos autuados, a exposição é medida pela população residente $N_i$ (Censo IBGE 2022). A especificação usual introduz $\log(N_i)$ como offset, com coeficiente restrito a 1, o que torna a média proporcional à população. Aqui, $\log(N_i)$ entra como covariável, com coeficiente $\beta_N$ estimado:
+    \[
+        \log(\mu_i) = \beta_N \log(N_i) + \eta_i, \qquad \mu_i = N_i^{\beta_N} e^{\eta_i},
+    \]
+    de modo que $\beta_N$ é a elasticidade da contagem em relação à população e a taxa per capita $\mu_i / N_i$ varia com o tamanho do município como $N_i^{\beta_N - 1}$. O offset é o caso particular $\beta_N = 1$, testado por Wald e por razão de verossimilhanças (Tabela~\ref{tab:testes_especificacao}); a escolha entre as duas especificações considera AIC, BIC, validação cruzada e teste (Tabelas~\ref{tab:exposicao} e \ref{tab:exposicao_avaliacao}). A elasticidade livre acomoda uma exposição que a população residente não mede inteiramente, como o tráfego de passagem em municípios cortados por rodovias.""",
+    'offset': r"""    \item \textbf{Offset e Padronização Populacional:} Como municípios mais populosos naturalmente acumulam maior volume absoluto de veículos autuados, a exposição é dada pela população residente $N_i$ (Censo IBGE 2022). O modelo especifica a taxa média $\lambda_i = \mu_i / N_i$. No preditor log-linear, isto equivale a introduzir o offset fixo $\log(N_i)$ com coeficiente restrito a 1:
+    \[
+        \log(\mu_i) = \log(N_i) + \eta_i = \log(N_i) + \mathbf{x}_i^\top \boldsymbol{\beta}
+    \]""",
+}
+TEXTO_LIGACAO_EXPOSICAO = {
+    'livre': r"Sob a ligação canônica, $\log(N_i)$ no preditor não dá $\mu_i \propto N_i^{\beta_N}$, de modo que a exposição não pode ser tratada como offset nem tem interpretação de elasticidade. A ligação log assegura $\mu_i > 0$ em todo o domínio, faz de $\beta_N$ uma elasticidade (com o offset como caso particular $\beta_N = 1$)",
+    'offset': r"Sob a ligação canônica, somar $\log(N_i)$ ao preditor não torna $\mu_i$ proporcional a $N_i$, de modo que a exposição populacional não pode ser tratada como offset e o modelo deixa de descrever uma taxa. A ligação log assegura $\mu_i > 0$ em todo o domínio, incorpora a exposição como offset",
+}
+fundamentacao_latex = (fundamentacao_latex.replace("<<EXPOSICAO>>", TEXTO_EXPOSICAO[EXPOSICAO])
+                       .replace("<<LIGACAO_EXPOSICAO>>", TEXTO_LIGACAO_EXPOSICAO[EXPOSICAO]))
 
 with open(os.path.join(PASTA_TABELAS, "fundamentacao_mlg.tex"), "w", encoding="utf-8") as f:
     f.write(fundamentacao_latex)

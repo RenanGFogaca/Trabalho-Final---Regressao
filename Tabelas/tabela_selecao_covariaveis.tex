@@ -1,16 +1,17 @@
 \begin{table}[htbp]
 \centering
-\caption{Retirada de cada termo da NB2, com $\alpha$ reestimado (treino). $\Delta$: modelo sem o termo menos o modelo completo; valores positivos favorecem manter o termo.}
+\caption{Retirada de cada bloco da NB2 (todos os termos de uma proporção, ou as indicadoras de mesorregião), com $\alpha$ reestimado (treino). $\Delta$: modelo sem o bloco menos o modelo completo; valores positivos favorecem manter o bloco.}
 \label{tab:selecao_covariaveis}
-\small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lrrrrrrr}
 \toprule
-Termo retirado & gl & TRV & Valor-$p$ & Wald agrup. & Valor-$p$ agrup. & $\Delta$AIC & $\Delta$BIC \\
+Bloco retirado & gl & TRV & Valor-$p$ & Wald agrup. & Valor-$p$ agrup. & $\Delta$AIC & $\Delta$BIC \\
 \midrule
-Prop. placas de outra UF & 1 & 15,07 & $<$0,001 & 3,98 & 0,046 & 13,07 & 6,33 \\
-Prop. utilitários/pesados & 1 & 7,18 & 0,007 & 3,17 & 0,075 & 5,18 & $-$1,56 \\
-Prop. motocicletas & 1 & 9,21 & 0,002 & 2,75 & 0,097 & 7,21 & 0,47 \\
-Mesorregião (bloco) & 14 & 416,32 & $<$0,001 & 72,77 & $<$0,001 & 388,32 & 294,03 \\
+Prop. placas de outra UF (spline + I(zero)) & 4 & 735,44 & $<$0,001 & 194,45 & $<$0,001 & 727,44 & 700,50 \\
+Prop. utilitários/pesados (spline + I(zero)) & 4 & 549,21 & $<$0,001 & 327,28 & $<$0,001 & 541,21 & 514,26 \\
+Prop. motocicletas (spline + I(zero)) & 4 & 368,31 & $<$0,001 & 282,11 & $<$0,001 & 360,31 & 333,37 \\
+Mesorregião (bloco) & 14 & 273,51 & $<$0,001 & 55,72 & $<$0,001 & 245,51 & 151,21 \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}

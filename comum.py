@@ -1,4 +1,7 @@
 """
+Renan Gabriel Fogaça 21/11/2026
+
+
 Configurações e funções compartilhadas pelos scripts do trabalho.
 
 Reúne os caminhos do projeto, o estilo e a paleta dos gráficos, os rótulos das variáveis e a exportação
@@ -43,11 +46,12 @@ def salvar_figura(fig, nome):
 # Paleta: uma cor fixa por modelo, a mesma em todas as figuras
 COR_POISSON = '#2a78d6'      # Poisson
 COR_QUASE = '#eb6834'        # quase-Poisson
-COR_SEM = '#1baf7a'          # BN (NB2) com ligação log, sem termos de mês (modelo principal)
+COR_SEM = '#1baf7a'          # BN (NB2) com ligação log, sem termos de mês (modelo principal: splines + I(zero))
 COR_CANONICA = '#eda100'     # BN com ligação canônica
 COR_HARM = '#6250d6'         # NB2 + harmônicos
 COR_MES = '#c2185b'          # NB2 + efeitos fixos de mês
-# Gráficos descritivos: série principal e série de contraste
+COR_NB1 = '#008300'          # BN com variância linear (NB1)
+COR_LINEAR = '#e34948'       # NB2 com as proporções lineares (versão anterior do modelo principal)# Gráficos descritivos: série principal e série de contraste
 COR_PRINCIPAL = '#2a78d6'
 COR_CONTRASTE = '#eb6834'
 # Tinta e elementos de apoio
@@ -113,9 +117,9 @@ def nome_mes(m):
 
 ROTULOS = {
     'Intercept': 'Intercepto ($\\beta_0$)',
-    'PROP_OUTRA_UF': 'Prop. placas de outra UF ($\\beta_1$)',
-    'PROP_UTILITARIOS': 'Prop. utilitários/pesados ($\\beta_2$)',
-    'PROP_MOTOS': 'Prop. motocicletas ($\\beta_3$)',
+    'PROP_OUTRA_UF': 'Prop. placas de outra UF: termo linear',
+    'PROP_UTILITARIOS': 'Prop. utilitários/pesados: termo linear',
+    'PROP_MOTOS': 'Prop. motocicletas: termo linear',
     'SEN_MES': '$\\sin(2\\pi m/12)$ ($d_1$)',
     'COS_MES': '$\\cos(2\\pi m/12)$ ($d_2$)',
     'LOG_POP': '$\\log(N_i)$',
@@ -138,6 +142,15 @@ def rotulo(termo):
     """Rótulo legível de um termo de fórmula do statsmodels/patsy."""
     if termo in ROTULOS:
         return ROTULOS[termo]
+    # Termos derivados das proporções: <PROP>[_ANT][_ZERO | _NL1 | _NL2] (ver Modelagem.adiciona_termos_proporcoes)
+    m = re.match(r"^(PROP_[A-Z_]+?)(_ANT)?(_ZERO|_NL(\d))?$", termo)
+    if m and m.group(1) in ROTULOS_CURTOS:
+        nome = ROTULOS_CURTOS[m.group(1)] + (" (mês anterior)" if m.group(2) else "")
+        if m.group(3) == '_ZERO':
+            return f"I({nome} = 0)"
+        if m.group(4):
+            return f"{nome}: termo não linear {m.group(4)}"
+        return nome
     m = re.match(r"C\(MESORREGIAO\)\[T\.(.+)\]", termo)
     if m:
         return f"Meso.: {m.group(1)}"
@@ -145,6 +158,17 @@ def rotulo(termo):
     if m:
         return f"Mês: {NOMES_MES[int(m.group(1)) - 1]}"
     return termo
+
+
+# RESÍDUOS AGRUPADOS
+
+def medias_por_bin(x, r, n_bins=20):
+    """Média de r em bins de quantis de x, com IC 95% da média (empates em x podem fundir bins)."""
+    bins = pd.qcut(x, n_bins, duplicates='drop')
+    g = pd.DataFrame({'x': x, 'r': r}).groupby(bins, observed=True)
+    out = g.agg(x=('x', 'mean'), media=('r', 'mean'), dp=('r', 'std'), n=('r', 'size'))
+    out['ic'] = 1.96 * out['dp'] / np.sqrt(out['n'])
+    return out
 
 
 # FORMATAÇÃO DE NÚMEROS (padrão do texto em português)
@@ -194,8 +218,7 @@ def est_ep(estimativa, ep, casas=4):
 
 # EXPORTAÇÃO DE TABELAS LATEX
 
-# Largura útil do texto em caracteres de \small. Hipótese: \textwidth de cerca de 16 cm (A4 com margens de
-# 3 cm e 2 cm, como no padrão ABNT). Ajuste aqui se o documento usar outra largura.
+# Largura útil do texto em caracteres de \small. Hipótese: \textwidth de cerca de 16 cm (A4 com margens de 3 cm e 2 cm, como no padrão ABNT). Ajuste aqui se o documento usar outra largura.
 LARGURA_TEXTO_CARACTERES = 100
 
 
@@ -301,7 +324,8 @@ def registrar_notas(origem, texto):
         blocos = {k: ''.join(v).strip() for k, v in blocos.items()}
     blocos[origem] = texto.strip()
 
-    ordem = ['Processamento.py', 'EDA.py', 'Graf_Tabela.py', 'Modelagem.py', 'Diagnostico.py', 'avaliacao.py']
+    ordem = ['Processamento.py', 'EDA.py', 'Graf_Tabela.py', 'Modelagem.py', 'Modelagem.py (extensões)',
+             'Diagnostico.py', 'avaliacao.py']
     chaves = sorted(blocos, key=lambda k: ordem.index(k) if k in ordem else len(ordem))
     with open(ARQUIVO_NOTAS, "w", encoding="utf-8") as f:
         f.write("NOTAS DE MÉTODOS (texto para a seção de Métodos do relatório; gerado pelos scripts)\n\n")

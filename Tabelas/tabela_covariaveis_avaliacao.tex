@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering
+\caption{NB2 (ligação log, $\log N_i$ como covariável, mesorregião) com diferentes formas das proporções: validação cruzada 10-fold $\times$ 5 (média (DP) nos 50 folds; $\Delta$ pareado em relação à melhor versão do fold) e base de teste (set/2026 e out/2026). RMSE da taxa por 10 mil hab. A ligação canônica não define a média para 113 observações de validação, retiradas de todos os modelos nesses folds. A ligação canônica não define a média para 1 observação de teste (SAO PAULO), retirada de todos os modelos.}
+\label{tab:covariaveis_avaliacao}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+\multicolumn{2}{c}{} & \multicolumn{4}{c}{Validação cruzada} & \multicolumn{3}{c}{Teste} \\
+Proporções no preditor & Parâm. & $-2\log L$ & $\Delta(-2\log L)$ & Menor $-2\log L$ & RMSE & $-2\log L$ & $\Delta(-2\log L)$ & RMSE \\
+\midrule
+Só mesorregião (sem proporções) & 17 & 6.119,07 (244,80) & 253,74 (71,01) & 0/50 & 28,85 (4,81) & 12.453,45 & 540,17 & 30,51 \\
+Proporções lineares (versão anterior) & 20 & 6.117,99 (241,99) & 252,66 (76,52) & 0/50 & 28,86 (4,76) & 12.441,00 & 527,73 & 30,36 \\
+Proporções lineares + I(zero) & 23 & 5.870,73 (267,88) & 5,40 (5,93) & 16/50 & 25,15 (4,17) & 11.915,57 & 2,30 & 26,07 \\
+Splines + I(zero) (principal) & 29 & 5.869,93 (272,32) & 4,60 (11,17) & 34/50 & 25,02 (4,06) & 11.913,27 & 0,00 & 25,91 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

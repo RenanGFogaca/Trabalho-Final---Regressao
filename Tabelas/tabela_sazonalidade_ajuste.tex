@@ -1,15 +1,15 @@
 \begin{table}[htbp]
 \centering
-\caption{NB2 (ligação log, offset) com e sem termos de mês, no treino (10 meses, de nov/2025 a ago/2026).}
+\caption{NB2 (ligação log, $\log N_i$ como covariável) com e sem termos de mês, no treino (10 meses, de nov/2025 a ago/2026).}
 \label{tab:sazonalidade_ajuste}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llrrrrr}
 \toprule
 Versão & Termos de mês & Parâmetros & $\hat\alpha$ & Log-verossimilhança & AIC & BIC \\
 \midrule
-Sem sazonalidade & -- & 19 & 0,5785 & $-$30.756,03 & 61.550,06 & 61.678,04 \\
-Harmônicos & $\sin$ e $\cos$ de $2\pi m/12$ & 21 & 0,5741 & $-$30.731,60 & 61.505,20 & 61.646,65 \\
-Efeitos fixos de mês & 9 indicadoras & 28 & 0,5703 & $-$30.710,42 & 61.476,83 & 61.665,43 \\
+Sem sazonalidade & -- & 29 & 0,4062 & $-$29.573,86 & 59.205,71 & 59.401,04 \\
+Harmônicos & $\sin$ e $\cos$ de $2\pi m/12$ & 31 & 0,4014 & $-$29.540,13 & 59.142,25 & 59.351,06 \\
+Efeitos fixos de mês & 9 indicadoras & 38 & 0,3991 & $-$29.522,85 & 59.121,69 & 59.377,64 \\
 \bottomrule
 \end{tabular}%
 }

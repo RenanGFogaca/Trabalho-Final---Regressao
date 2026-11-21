@@ -1,4 +1,6 @@
 """
+Renan Gabriel Fogaça 21/11/2026
+
 Tabelas descritivas e figuras da análise exploratória (figuras 1 a 5).
 
 Saídas:
@@ -13,9 +15,9 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 import statsmodels.api as sm
-import statsmodels.formula.api as smf
 from scipy import stats
 
+import Modelagem as mod
 from comum import (PASTA_DADOS, CAPITAL, COVARIAVEIS, ROTULOS_CURTOS, COR_PRINCIPAL, COR_CONTRASTE, TINTA,
                    TINTA_SECUNDARIA, configurar_graficos, salvar_figura, salvar_latex, registrar_notas,
                    rotulo_periodo, num, pct)
@@ -25,7 +27,7 @@ configurar_graficos()
 
 df_final = pd.read_parquet(os.path.join(PASTA_DADOS, "df_final.parquet"))
 df_final['PERIODO'] = df_final['ANO'].astype(str) + "-" + df_final['MES'].astype(str).str.zfill(2)
-df_treino = pd.read_parquet(os.path.join(PASTA_DADOS, "df_treino.parquet"))
+df_treino = mod.carregar_treino()   # com os termos derivados das proporções
 painel = pd.read_parquet(os.path.join(PASTA_DADOS, "df_painel_completo.parquet"))
 periodos = sorted(df_final['PERIODO'].unique())
 
@@ -60,12 +62,10 @@ salvar_latex(
 
 # TABELA 2: DISPERSÃO CONDICIONAL POR MESORREGIÃO (POISSON PRELIMINAR NO TREINO)
 # A razão marginal s^2/ybar das contagens brutas é dominada pelo tamanho dos municípios; a média dos resíduos
-# de Pearson ao quadrado do Poisson com offset mede a dispersão já descontada a exposição e as covariáveis.
+# de Pearson ao quadrado do Poisson com o preditor principal (inclusive log(N)) mede a dispersão já descontada a
+# exposição e as covariáveis.
 
-poisson_preliminar = smf.glm(
-    "TOTAL_MULTAS ~ PROP_OUTRA_UF + PROP_UTILITARIOS + PROP_MOTOS + C(MESORREGIAO)",
-    data=df_treino, family=sm.families.Poisson(), offset=df_treino['LOG_POP'],
-).fit()
+poisson_preliminar = mod.glm_poisson(mod.FORMULA, df_treino)
 dispersao = pd.DataFrame({
     'MESORREGIAO': df_treino['MESORREGIAO'].to_numpy(),
     'Y': df_treino['TOTAL_MULTAS'].to_numpy(),
@@ -82,7 +82,8 @@ salvar_latex(
     }),
     "tabela_superdispersao.tex",
     caption=("Dispersão condicional por mesorregião no treino: média dos resíduos de Pearson ao quadrado do Poisson "
-             "preliminar com offset $\\log(N_i)$. Sob o Poisson, o valor esperado é próximo de 1."),
+             f"preliminar com o preditor do modelo principal ({mod.DESCRICAO_EXPOSICAO[mod.EXPOSICAO]}). Sob o "
+             "Poisson, o valor esperado é próximo de 1."),
     label="tab:superdispersao",
 )
 
@@ -278,10 +279,12 @@ Figura 2(b) (funil): taxa média de cada município nos {n_meses} meses do paine
 Y = 0) contra a população; limites de 95% de uma Poisson com a taxa estadual agregada
 ({num(taxa_estadual * 1e4, 2)} multas por 10 mil hab. por mês). {num(100 * fora_funil, 0)}% dos municípios ficam fora dos
 limites, o que indica superdispersão entre municípios. Figura 2(a): a inclinação de MQO de log(Y) em log(N) é
-{num(inclinacao, 3)} (EP {num(ep_inclinacao, 3)}), contra o valor 1 implícito no offset.
+{num(inclinacao, 3)} (EP {num(ep_inclinacao, 3)}), contra o valor 1 implícito no offset (descritiva, sem
+covariáveis; a elasticidade do modelo está em Modelagem.py).
 Figura 3: taxa agregada (soma de Y / soma de N) por decil de cada proporção, sem a capital; o IC de 95% usa a
 variância linearizada do estimador de razão, sum((y - r n)^2) / (sum n)^2, sem supor Poisson.
-Tabela de superdispersão: média de r_P^2 por mesorregião do Poisson preliminar com offset, ajustado no treino.
+Tabela de superdispersão: média de r_P^2 por mesorregião do Poisson preliminar com o preditor e a exposição do
+modelo principal ({mod.NOMES_EXPOSICAO[mod.EXPOSICAO]}), ajustado no treino.
 """)
 
 print("\n" + "=" * 65)

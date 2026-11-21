@@ -15,11 +15,11 @@ ago/2026 (6220 obs.) e teste = set/2026 e
 out/2026 (1257 obs.). VIF, Poisson preliminar e teste de Cameron-Trivedi usam só o treino.
 VIF: covariáveis numéricas com intercepto na matriz de regressão (linha do intercepto omitida da tabela); os
 efeitos fixos de mesorregião não entram no cálculo.
-Superdispersão: Pearson Chi2 / gl do Poisson preliminar = 130,5. Teste de Cameron e Trivedi
-(1990): MQO sem intercepto de [(y - mu)^2 - y] / mu em mu, com alpha_CT = 0,0968 (t = 84,7).
+Superdispersão: Pearson Chi2 / gl do Poisson preliminar = 92,9. Teste de Cameron e Trivedi
+(1990): MQO sem intercepto de [(y - mu)^2 - y] / mu em mu, com alpha_CT = 0,0372 (t = 48,8).
 O alpha_CT é uma média dos alpha_i individuais ponderada por mu_i^2 e, por isso, dominado pelos maiores
-municípios: a capital responde por 99,1% de sum(mu_i^2) e, sem ela, alpha_CT = 0,3544.
-O teste serve para rejeitar a Poisson; o alpha do modelo é o de máxima verossimilhança (0,5785).
+municípios: a capital responde por 99,6% de sum(mu_i^2) e, sem ela, alpha_CT = 0,2378.
+O teste serve para rejeitar a Poisson; o alpha do modelo é o de máxima verossimilhança (0,4062).
 Kruskal-Wallis (descritivo, base completa): a taxa por 10 mil hab. difere entre mesorregiões
 (H = 495,4, p < 0,001) e entre meses (H = 69,3, p < 0,001).
 
@@ -28,19 +28,26 @@ Figura 2(b) (funil): taxa média de cada município nos 12 meses do painel compl
 Y = 0) contra a população; limites de 95% de uma Poisson com a taxa estadual agregada
 (56,37 multas por 10 mil hab. por mês). 97% dos municípios ficam fora dos
 limites, o que indica superdispersão entre municípios. Figura 2(a): a inclinação de MQO de log(Y) em log(N) é
-0,977 (EP 0,008), contra o valor 1 implícito no offset.
+0,977 (EP 0,008), contra o valor 1 implícito no offset (descritiva, sem
+covariáveis; a elasticidade do modelo está em Modelagem.py).
 Figura 3: taxa agregada (soma de Y / soma de N) por decil de cada proporção, sem a capital; o IC de 95% usa a
 variância linearizada do estimador de razão, sum((y - r n)^2) / (sum n)^2, sem supor Poisson.
-Tabela de superdispersão: média de r_P^2 por mesorregião do Poisson preliminar com offset, ajustado no treino.
+Tabela de superdispersão: média de r_P^2 por mesorregião do Poisson preliminar com o preditor e a exposição do
+modelo principal (log(N) livre), ajustado no treino.
 
 ### Modelagem.py
 Estimação: NB2 por máxima verossimilhança (beta e alpha conjuntamente); para EP, testes de Wald e diagnóstico usa-se
-o MLG BN com alpha fixado em alpha_hat = 0,5785, que tem as mesmas estimativas de beta.
+o MLG BN com alpha fixado em alpha_hat = 0,4062, que tem as mesmas estimativas de beta.
+Exposição: log(N) como covariável, mu = N^beta_logN exp(eta), com beta_logN = 0,784 [0,672; 0,895] (Wald agrupado de H0: beta = 1, p $<$0,001); a taxa per capita varia com o tamanho do município como N^(beta_logN - 1). Escolhida contra o offset log(N) (beta = 1) por AIC, BIC, validação cruzada e teste (tabela_exposicao, tabela_exposicao_avaliacao); o offset é mantido como especificação alternativa. Nas tabelas de coeficientes, o valor-p de log(N) é de H0: beta = 1.
 Base de inferência única: EP, valores-p e IC agrupados por município (645 grupos), porque cada município
-aparece em vários meses. Nas proporções, o IRR é reportado por 10 pontos percentuais, exp(0,1 beta); nas
-mesorregiões, por categoria em relação a ARACATUBA. A taxa de referência exp(beta0)*10^4 vale
-24,4 multas por 10 mil hab. por mês (mesorregião de referência,
-proporções iguais a zero).
+aparece em vários meses. Preditor: cada proporção entra com spline cúbica restrita de 4 nós (termo linear e
+2 termos não lineares; Harrell, 2015) e indicadora de proporção nula, um bloco de
+4 parâmetros; a forma foi escolhida contra a linear por AIC, BIC, validação
+cruzada e teste (tabela_forma_funcional e avaliacao.py). Como os coeficientes de um bloco só têm interpretação em
+conjunto, o efeito de cada proporção é reportado como IRR em pontos da distribuição (0 e percentis 10, 25, 75 e 90
+dos valores positivos) contra a mediana, com as demais proporções na mediana e IC agrupado (contraste L'beta com
+variância L' V L). Testes de cada proporção: Wald agrupado do bloco inteiro. Nas mesorregiões, IRR por categoria em
+relação a ARACATUBA.
 Ligação canônica: com alpha fixo, a ligação canônica restringe eta < 0 e não admite offset; log(N) entra como
 covariável e alpha é estimado pela verossimilhança perfilada.
 Sazonalidade: harmônicos sen/cos e efeitos fixos de mês comparados por TRV e por Wald agrupado; com um único ano
@@ -49,26 +56,99 @@ de efeitos, os efeitos são centrados na média dos meses de treino.
 Sensibilidade: Poisson e NB2 reajustados sem a capital e BN truncada em zero
 (ajustada). Teste do offset: log(N) livre, H0: beta = 1 por Wald
 agrupado e por TRV. Teste de Pregibon: eta_hat^2 (preditor ajustado sem offset) como covariável, Wald agrupado.
-Seleção: retirada de cada termo com alpha reestimado (TRV, Wald agrupado, Delta AIC e Delta BIC).
+Seleção: retirada de cada termo com alpha reestimado (TRV, Wald agrupado, Delta AIC e Delta BIC). TRV, AIC e BIC
+supõem observações independentes; com vários meses por município, o Wald agrupado é a referência para a
+significância, e TRV/AIC/BIC servem para ordenar especificações.
+
+### Modelagem.py (extensões)
+Forma funcional das proporções: a forma do modelo principal (spline cúbica restrita, com nós nos quantis
+0,05, 0,35, 0,65, 0,95 dos valores positivos do treino, linear fora dos nós extremos, mais
+indicadora de proporção nula; as proporções são 0 em 9% a 43% dos município-meses) foi comparada à forma linear (versão
+anterior do modelo), à linear com indicadora e às splines sem indicadora. Splines + I(zero) contra a linear: TRV =
+2.349,3 (9 gl, p
+$<$0,001), Wald agrupado p $<$0,001, Delta AIC = 2.331,3,
+Delta BIC = 2.270,7 (linear menos splines). O padrão dos resíduos é o r_Q médio por decil (posto) de
+cada proporção.
+Mecanismo: as proporções são calculadas com as mesmas multas que formam Y, e município-meses com poucas multas têm
+proporções 0 ou extremas com mais frequência. Os cenários restringem pela população (>= 20000 hab.;
+não pela resposta, o que truncaria Y) ou usam as proporções do mês anterior do mesmo município:
+  Todos os municípios: n = 6220, TRV = 2.349,3 (p $<$0,001), maior |r_Q médio| linear = 0,82, splines = 0,17
+  População >= 20 mil hab.: n = 2514, TRV = 664,6 (p $<$0,001), maior |r_Q médio| linear = 0,66, splines = 0,18
+  Com mês anterior: proporções do mês: n = 5430, TRV = 2.012,7 (p $<$0,001), maior |r_Q médio| linear = 0,73, splines = 0,15
+  Com mês anterior: proporções do mês anterior: n = 5430, TRV = 709,8 (p $<$0,001), maior |r_Q médio| linear = 0,49, splines = 0,10
+GEE: NB2 com alpha fixado em 0,4062, correlação de trabalho independente, permutável e AR(1) entre os
+meses de cada município (distância em meses), EP robustos e comparação pelo QIC (Pan, 2001) e pelo CIC = tr(Omega_I
+V_R) (Hin e Wang, 2009); menor QIC: Independente. A penalidade do QIC é calculada no script porque o qic() do
+statsmodels 0.14 omite o peso 1/V(mu) na informação sob independência. O sanduíche da GEE usa a informação
+esperada; o EP agrupado do MLG (statsmodels, cov_type='cluster') usa a observada, que sob a ligação log (não
+canônica) difere da esperada; aqui a diferença é grande (para outra UF, EP 3,224
+contra 2,369), o que também sinaliza má especificação (White, 1982). Com
+covariáveis que variam no tempo e podem não ser exógenas, só a correlação independente garante estimativas
+consistentes (Pepe e Anderson, 1994); as demais estruturas dão mais peso à variação dentro de cada município.
+Função de variância: NB1 (Var = mu + alpha mu), NB2 e NB-P (Var = mu + alpha mu^p, Greene, 2008), com p pela
+verossimilhança perfilada em [1.5; 2.5]: p = 2,12. TRV NB-P x NB2 (H0: p = 2)
+= 85,8 (p $<$0,001). Figura 18: (y - mu_hat)^2 médio em 25 faixas de quantis de
+log(mu_hat) da NB2 (capital à parte), contra as funções de variância de cada modelo (Ver Hoef e Boveng, 2007).
+Exposição: o offset log(N) supõe média proporcional à população (beta_logN = 1). Com log(N) como covariável livre
+(sem offset), mu = N^beta exp(eta), e a taxa per capita varia com o tamanho do município como N^(beta - 1).
+Elasticidade estimada (IC 95% agrupado, Wald de H0: beta = 1 e Delta AIC = AIC com offset menos AIC livre):
+  Linear: 0,966 [0,904; 1,028], p 0,279, Delta AIC = 13,1
+  Linear + I(zero): 0,785 [0,680; 0,890], p $<$0,001, Delta AIC = 641,4
+  Splines: 0,812 [0,711; 0,913], p $<$0,001, Delta AIC = 435,1
+  Splines + I(zero): 0,784 [0,672; 0,895], p $<$0,001, Delta AIC = 614,9
+  Splines + I(zero), população >= 20 mil hab.: 0,904 [0,754; 1,053], p 0,207, Delta AIC = 48,0
+  Splines + I(zero), com mês anterior: proporções do mês: 0,780 [0,668; 0,892], p $<$0,001, Delta AIC = 569,9
+  Splines + I(zero), com mês anterior: proporções do mês anterior: 0,836 [0,732; 0,939], p 0,002, Delta AIC = 250,4
+A elasticidade só fica abaixo de 1 quando a forma das proporções é flexível, sobretudo pelos municípios pequenos,
+onde as proporções nulas são frequentes e dependem das próprias multas do mês; com as proporções do mês anterior,
+o desvio diminui, mas não some. Resíduo quantílico médio por decil de população (figura 21): com offset, de
+0,51 no menor decil a
+$-$0,45 no penúltimo; com log(N) livre, de
+0,30 a
+$-$0,31. alpha com log(N) livre =
+0,4062; com offset = 0,4446.
+Modelo principal: log(N) livre.
 
 ### Diagnostico.py
 Diagnóstico no treino para a NB2 principal, a NB2 com harmônicos e o Poisson, como MLG com alpha fixado em alpha_hat.
 Resíduos: componente do desvio r_D, desvio padronizado r_D* = r_D / sqrt(1 - h_ii), com h_ii da matriz chapéu do
 MLG ponderado, e resíduo quantílico aleatorizado de Dunn e Smyth (1996), r_Q = Phi^(-1)(u), u ~ U(F(y - 1), F(y)),
 com semente fixa. Envelope meio-normal (Atkinson, 1985; Paula, 2004): 100 amostras Y* do modelo ajustado,
-reajuste com a mesma matriz de planejamento e offset, quantis 2,5%, 50% e 97,5% de |r_D*| ordenado; posições
-teóricas Phi^(-1)((i + n - 1/8) / (2n + 1/2)). Pontos fora do envelope: NB2 62,1%, NB2 +
-harmônicos 66,7%, Poisson 100,0%. Influência: alavancagem com corte
-2p/n = 0,0058 e distância de Cook com corte 4/n = 0,00064. As simulações tratam as
-observações como independentes e geram zeros, embora a base só contenha Y >= 1.
+reajuste com a mesma matriz de planejamento e exposição (log(N) livre), quantis 2,5%, 50% e
+97,5% de |r_D*| ordenado; posições
+teóricas Phi^(-1)((i + n - 1/8) / (2n + 1/2)). Pontos fora do envelope: NB2 47,3%, NB2 +
+harmônicos 42,3%, Poisson 100,0%. Na NB2, 45,9%
+estão abaixo da faixa e 1,4% acima; no centro (posições de 5% a 95%) a meia largura da faixa
+é de 2,6% da mediana simulada e o desvio mediano é de
+$-$3,4%, enquanto nos 5% maiores o desvio chega a 84%.
+O percentual fora da faixa reflete sobretudo a faixa estreita com n = 6220; o desvio relevante está na cauda superior.
+Influência: alavancagem com corte 2p/n = 0,0090 e distância de Cook com corte 4/n = 0,00064.
+As simulações tratam as observações como independentes e geram zeros, embora a base só contenha Y >= 1.
+Dependência: CCI de r_Q por município (ANOVA de um fator) = 0,462 e autocorrelação de r_Q entre
+meses consecutivos = 0,531 na NB2, com IC de 95% por bootstrap de municípios
+(500 réplicas); r_Q médio da capital = 5,82.
+Influência por município: como cada proporção ocupa um bloco de parâmetros (spline + indicadora de zero), a
+influência é a distância de Cook generalizada do bloco, D_g = d' V^(-1) d / k, com d a variação do bloco ao reajustar
+o MLG (alpha fixo) sem o município g, V a covariância agrupada do bloco e k o número de parâmetros, para cada um dos
+645 municípios; corte de referência 4/G = 0,0062. Reajustes da NB2 (alpha reestimado) sem as
+10 obs. de maior Cook, sem os municípios dessas obs., sem os 10 municípios de maior distância
+de Cook do bloco e sem as obs. com Cook > 4/n, com o Wald agrupado de cada bloco e o IRR da indicadora de zero. Sem
+os 10 municípios mais influentes: PROP_OUTRA_UF p $<$0,001, PROP_UTILITARIOS p $<$0,001, PROP_MOTOS p $<$0,001.
 
 ### avaliacao.py
-Base de teste: 1257 observações de set/2026 e out/2026, previstas com os parâmetros estimados em todo o
-treino. A versão com efeitos fixos de mês não prevê meses ausentes do treino e fica de fora do teste.
+Base de teste: 1256 observações de set/2026 e out/2026, previstas com os parâmetros estimados em todo o
+treino. A versão com efeitos fixos de mês não prevê meses ausentes do treino e fica de fora do teste. A ligação canônica não define a média para 1 observação de teste (SAO PAULO), retirada de todos os modelos.
 Validação cruzada: 10-fold repetida 5 vezes (semente 2026) no treino. Cada fold reúne
-municípios inteiros (todos os seus meses), estratificados por mesorregião, e as partições são as mesmas para todos
-os modelos, de modo que as comparações são pareadas por fold; todos os parâmetros, inclusive alpha, são
-reestimados nos 9 folds de ajuste. Média de 620 observações por fold de validação.
+municípios inteiros (todos os seus meses), estratificados por microrregião (aninhada na mesorregião), e as partições
+são as mesmas para todos os modelos, de modo que as comparações são pareadas por fold; todos os parâmetros, inclusive
+alpha, são reestimados nos 9 folds de ajuste. Média de 620 observações por fold de
+validação. A NB1 (Var = mu + alpha mu) entra na comparação de famílias.
+Covariáveis: NB2 só com mesorregião, com as proporções lineares (versão anterior), com indicadoras de proporção
+nula e com splines + indicadoras (modelo principal; Modelagem.py), nas mesmas partições; mostra se as proporções
+melhoram a previsão para municípios fora do ajuste e para meses novos.
+Exposição: a forma principal das proporções com log(N) como covariável livre (sem offset) e com offset log(N)
+(coeficiente fixo em 1), nas mesmas partições; os parâmetros, inclusive o coeficiente de log(N), são reestimados
+em cada fold. Modelo principal: log(N) livre; todos os demais modelos usam a mesma exposição.
 Log-score: -2 log L preditivo, com a log-verossimilhança da distribuição ajustada avaliada nas observações fora do
 ajuste; Delta é a diferença para o melhor modelo da comparação no mesmo fold (ou no teste). Por ser fora da
 amostra, o log-score já penaliza o sobreajuste, e AIC/BIC ficam restritos ao ajuste no treino.
@@ -77,13 +157,21 @@ observações dentro do intervalo de predição de 95% (quantis 2,5% e 97,5% da 
 quase-Poisson não especifica distribuição e não tem log-score nem intervalo. Poisson e quase-Poisson têm a mesma
 média prevista.
 Ligação canônica: só define a média quando eta < 0. Nos folds em que a validação contém municípios grandes, isso
-falha para 105 observações (13 folds; CAMPINAS, PIRACICABA, RIO CLARO, SAO JOSE DOS CAMPOS, SAO PAULO),
+falha para 113 observações (16 folds; CAMPINAS, GUARULHOS, SAO PAULO, SOROCABA),
 retiradas da avaliação de todos os modelos nesses folds para manter a comparação.
 Curva de complexidade: NB2 com K pares de harmônicos sen/cos de frequência k/12 (k = 1..K), K = 0..4;
 erro medido pela -log-verossimilhança média por observação e pelo RMSE da taxa.
 Viés-variância: bootstrap paramétrico com 200 réplicas. Processo gerador: NB2 com efeitos fixos dos 12
-meses ajustada em treino e teste (alpha = 0,5716). Em cada réplica as contagens dos meses de treino
+meses ajustada em treino e teste (alpha = 0,4002). Em cada réplica as contagens dos meses de treino
 são simuladas e os modelos reajustados; viés^2 e variância das previsões da taxa são medidos em relação à taxa
 verdadeira, nos meses de treino (interpolação) e de teste (extrapolação), e o ruído é Var(Y_i)/N_i^2. A simulação
 não reproduz a correlação entre os meses de um mesmo município.
+Granularidade espacial: NB2 com as proporções do modelo principal e efeito regional por nenhum, mesorregião
+(14 parâmetros), microrregião (62) ou município
+(644; com o efeito de município, log(N) é constante dentro do município e entra como
+offset, pois o efeito o absorve), estimada pela verossimilhança perfilada em alpha. Curva: erro no treino, na
+validação cruzada (sem o efeito de município, que não prevê municípios fora do ajuste) e no teste. Viés-variância:
+bootstrap paramétrico com 200 réplicas; processo gerador: NB2 com efeito fixo de município ajustada em
+treino e teste (alpha = 0,1659); nas réplicas, cada nível é reajustado como MLG com alpha
+fixado no valor verdadeiro, de modo que só a estrutura da média varia entre os níveis.
 

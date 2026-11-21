@@ -1,16 +1,16 @@
 \begin{table}[htbp]
 \centering
-\caption{Testes de especificação da NB2 (treino). Offset: $\log N_i$ como covariável livre, sem offset. Pregibon: $\hat\eta_i^2$ (preditor ajustado, sem offset) como covariável. AIC e BIC do modelo alternativo.}
+\caption{Testes de especificação da NB2 (treino). Offset: $\log N_i$ como covariável livre contra o offset (coeficiente fixo em 1); o modelo alternativo é o de offset $\log N_i$. Pregibon: $\hat\eta_i^2$ (preditor linear ajustado) como covariável. AIC e BIC do modelo alternativo.}
 \label{tab:testes_especificacao}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lrrlrrrrr}
+\begin{tabular}{lrrrrrrrr}
 \toprule
 Teste & Estimativa & EP agrup. & IC 95\% & Estatística & gl & Valor-$p$ & AIC & BIC \\
 \midrule
-Modelo principal (offset) & -- & -- & -- & -- & -- & -- & 61.550,06 & 61.678,04 \\
-Offset, $H_0$: $\beta_{\log N} = 1$ (Wald agrup.) & 0,9660 & 0,0314 & [0,9045; 1,0275] & 1,17 & 1 & 0,279 & 61.537,01 & 61.671,72 \\
-Offset, $H_0$: $\beta_{\log N} = 1$ (TRV) & -- & -- & -- & 15,05 & 1 & $<$0,001 & 61.537,01 & 61.671,72 \\
-Ligação (Pregibon), $H_0$: $\gamma = 0$ & $-$0,2519 & 0,6328 & [$-$1,4922; 0,9885] & 0,16 & 1 & 0,691 & 61.551,30 & 61.686,01 \\
+Modelo principal ($\log N_i$ como covariável) & -- & -- & -- & -- & -- & -- & 59.205,71 & 59.401,04 \\
+Offset, $H_0$: $\beta_{\log N} = 1$ (Wald agrup.) & 0,7838 & 0,0569 & [0,6723; 0,8952] & 14,46 & 1 & $<$0,001 & 59.820,60 & 60.009,19 \\
+Offset, $H_0$: $\beta_{\log N} = 1$ (TRV) & -- & -- & -- & 616,88 & 1 & $<$0,001 & 59.820,60 & 60.009,19 \\
+Ligação (Pregibon), $H_0$: $\gamma = 0$ & 0,0753 & 0,0138 & [0,0483; 0,1022] & 29,95 & 1 & $<$0,001 & 58.656,50 & 58.858,57 \\
 \bottomrule
 \end{tabular}%
 }

@@ -1,30 +1,40 @@
 \begin{table}[htbp]
 \centering
-\caption{NB2 (ligação log, offset $\log N_i$), treino. EP, valor-$p$ e IC agrupados por município (645). IRR por 10 p.p. nas proporções e por categoria nas mesorregiões (ref.: ARACATUBA). Taxa de referência: $e^{\hat\beta_0} \cdot 10^4 = 24{,}4$ multas por 10 mil hab. por mês.}
+\caption{NB2 (ligação log, $\log N_i$ como covariável; splines cúbicas restritas e indicadoras de zero nas proporções), treino. EP, valor-$p$ e IC agrupados por município (645). $\hat\beta_{\log N}$ é a elasticidade da contagem em relação à população: a taxa per capita varia com o tamanho do município como $N_i^{\hat\beta_{\log N} - 1}$. Para $\log N_i$, o valor-$p$ é de $H_0$: $\beta_{\log N} = 1$ (offset). IRR das indicadoras de proporção nula (em relação ao limite $x \to 0^+$ da spline) e das mesorregiões (ref.: ARACATUBA); os termos lineares e não lineares só têm interpretação em conjunto (Tabela~\ref{tab:efeitos\_proporcoes}). Taxa prevista com as proporções na mediana, na mesorregião de referência, com a população mediana (14.085 hab.): 43,7 multas por 10 mil hab. por mês.}
 \label{tab:coeficientes_nb}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lrrrrrr}
 \toprule
 Termo & Estimativa & EP (modelo) & EP agrup. & Valor-$p$ agrup. & IRR & IC 95\% agrup. \\
 \midrule
-Intercepto ($\beta_0$) & $-$6,0145 & 0,0524 & 0,1092 & $<$0,001 & -- & -- \\
-Prop. placas de outra UF ($\beta_1$) & 0,4760 & 0,1022 & 0,2387 & 0,046 & 1,049 & [1,001; 1,099] \\
-Prop. utilitários/pesados ($\beta_2$) & 0,2594 & 0,0736 & 0,1458 & 0,075 & 1,026 & [0,997; 1,056] \\
-Prop. motocicletas ($\beta_3$) & $-$0,1620 & 0,0465 & 0,0977 & 0,097 & 0,984 & [0,965; 1,003] \\
-Meso.: ARARAQUARA & 0,6770 & 0,0696 & 0,1455 & $<$0,001 & 1,968 & [1,480; 2,617] \\
-Meso.: ASSIS & 0,6470 & 0,0616 & 0,1588 & $<$0,001 & 1,910 & [1,399; 2,607] \\
-Meso.: BAURU & 0,3116 & 0,0552 & 0,1190 & 0,009 & 1,366 & [1,081; 1,724] \\
-Meso.: CAMPINAS & 0,4271 & 0,0559 & 0,1338 & 0,001 & 1,533 & [1,179; 1,992] \\
-Meso.: ITAPETININGA & 0,0641 & 0,0612 & 0,1683 & 0,703 & 1,066 & [0,767; 1,483] \\
-Meso.: LITORAL SUL PAULISTA & 0,5518 & 0,0736 & 0,1565 & $<$0,001 & 1,736 & [1,278; 2,360] \\
-Meso.: MACRO METROPOLITANA PAULISTA & 0,0209 & 0,0600 & 0,1737 & 0,904 & 1,021 & [0,727; 1,435] \\
-Meso.: MARILIA & 0,5249 & 0,0718 & 0,1306 & $<$0,001 & 1,690 & [1,309; 2,183] \\
-Meso.: METROPOLITANA DE SAO PAULO & 0,0790 & 0,0567 & 0,1508 & 0,600 & 1,082 & [0,805; 1,454] \\
-Meso.: PIRACICABA & 0,5819 & 0,0653 & 0,1812 & 0,001 & 1,789 & [1,254; 2,553] \\
-Meso.: PRESIDENTE PRUDENTE & 0,3532 & 0,0559 & 0,1234 & 0,004 & 1,424 & [1,118; 1,813] \\
-Meso.: RIBEIRAO PRETO & 0,2256 & 0,0534 & 0,1320 & 0,087 & 1,253 & [0,967; 1,623] \\
-Meso.: SAO JOSE DO RIO PRETO & 0,1298 & 0,0506 & 0,1082 & 0,230 & 1,139 & [0,921; 1,407] \\
-Meso.: VALE DO PARAIBA PAULISTA & 0,0958 & 0,0595 & 0,1330 & 0,472 & 1,100 & [0,848; 1,428] \\
+Intercepto ($\beta_0$) & $-$3,2222 & 0,1270 & 0,5393 & $<$0,001 & -- & -- \\
+$\log(N_i)$ & 0,7838 & 0,0096 & 0,0569 & $<$0,001 & -- & -- \\
+Prop. placas de outra UF: termo linear & 3,0703 & 1,6618 & 2,3687 & 0,195 & -- & -- \\
+Prop. placas de outra UF: termo não linear 1 & $-$178,0881 & 52,2074 & 70,3810 & 0,011 & -- & -- \\
+Prop. placas de outra UF: termo não linear 2 & 306,0916 & 87,8567 & 118,5506 & 0,010 & -- & -- \\
+I(Prop. placas de outra UF = 0) & $-$0,6058 & 0,0473 & 0,0994 & $<$0,001 & 0,546 & [0,449; 0,663] \\
+Prop. utilitários/pesados: termo linear & 1,5432 & 0,6026 & 0,8226 & 0,061 & -- & -- \\
+Prop. utilitários/pesados: termo não linear 1 & $-$15,9290 & 7,5766 & 13,3584 & 0,233 & -- & -- \\
+Prop. utilitários/pesados: termo não linear 2 & 27,3427 & 14,6546 & 26,7125 & 0,306 & -- & -- \\
+I(Prop. utilitários/pesados = 0) & $-$0,5919 & 0,0509 & 0,0637 & $<$0,001 & 0,553 & [0,488; 0,627] \\
+Prop. motocicletas: termo linear & $-$0,8065 & 0,1844 & 0,3213 & 0,012 & -- & -- \\
+Prop. motocicletas: termo não linear 1 & 0,4920 & 0,5658 & 0,8030 & 0,540 & -- & -- \\
+Prop. motocicletas: termo não linear 2 & 0,3660 & 2,0015 & 2,9407 & 0,901 & -- & -- \\
+I(Prop. motocicletas = 0) & $-$0,9598 & 0,0587 & 0,0869 & $<$0,001 & 0,383 & [0,323; 0,454] \\
+Meso.: ARARAQUARA & 0,4053 & 0,0607 & 0,1079 & $<$0,001 & 1,500 & [1,214; 1,853] \\
+Meso.: ASSIS & 0,3861 & 0,0538 & 0,1002 & $<$0,001 & 1,471 & [1,209; 1,790] \\
+Meso.: BAURU & 0,1787 & 0,0484 & 0,0925 & 0,053 & 1,196 & [0,997; 1,433] \\
+Meso.: CAMPINAS & 0,1920 & 0,0497 & 0,1108 & 0,083 & 1,212 & [0,975; 1,506] \\
+Meso.: ITAPETININGA & $-$0,0563 & 0,0535 & 0,1162 & 0,628 & 0,945 & [0,753; 1,187] \\
+Meso.: LITORAL SUL PAULISTA & 0,2207 & 0,0639 & 0,1401 & 0,115 & 1,247 & [0,948; 1,641] \\
+Meso.: MACRO METROPOLITANA PAULISTA & $-$0,0924 & 0,0532 & 0,1420 & 0,515 & 0,912 & [0,690; 1,204] \\
+Meso.: MARILIA & 0,4602 & 0,0623 & 0,1442 & 0,001 & 1,584 & [1,194; 2,102] \\
+Meso.: METROPOLITANA DE SAO PAULO & 0,2096 & 0,0532 & 0,1279 & 0,101 & 1,233 & [0,960; 1,585] \\
+Meso.: PIRACICABA & 0,3122 & 0,0570 & 0,1213 & 0,010 & 1,366 & [1,077; 1,733] \\
+Meso.: PRESIDENTE PRUDENTE & 0,1847 & 0,0490 & 0,0917 & 0,044 & 1,203 & [1,005; 1,440] \\
+Meso.: RIBEIRAO PRETO & 0,0227 & 0,0470 & 0,0991 & 0,819 & 1,023 & [0,842; 1,242] \\
+Meso.: SAO JOSE DO RIO PRETO & 0,0894 & 0,0444 & 0,0801 & 0,264 & 1,093 & [0,935; 1,279] \\
+Meso.: VALE DO PARAIBA PAULISTA & $-$0,0042 & 0,0522 & 0,1029 & 0,968 & 0,996 & [0,814; 1,218] \\
 \bottomrule
 \end{tabular}%
 }

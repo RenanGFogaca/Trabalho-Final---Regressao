@@ -1,0 +1,24 @@
+\begin{table}[htbp]
+\centering
+\caption{NB2 por equações de estimação generalizadas (GEE) com $\alpha$ fixado em $\hat\alpha = 0{,}4062$, mesmo preditor e exposição (treino; 645 municípios). EP robustos (sanduíche com a informação esperada; o EP agrupado do MLG nas demais tabelas usa a informação observada, mais conservadora aqui). QIC (Pan, 2001) e CIC (Hin e Wang, 2009): menor valor indica a estrutura de correlação preferida.}
+\label{tab:gee}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrlrlr}
+\toprule
+ & \multicolumn{2}{c}{Independente} & \multicolumn{2}{c}{Permutável} & \multicolumn{2}{c}{AR(1)} \\
+ & Estimativa (EP robusto) & Valor-$p$ & Estimativa (EP robusto) & Valor-$p$ & Estimativa (EP robusto) & Valor-$p$ \\
+\midrule
+I(Prop. placas de outra UF = 0) & $-$0,6058 (0,1648) & $<$0,001 & $-$0,4879 (0,0483) & $<$0,001 & $-$0,3885 (0,0452) & $<$0,001 \\
+Prop. placas de outra UF: bloco inteiro & Wald = 210,5 (4 gl) & $<$0,001 & Wald = 279,8 (4 gl) & $<$0,001 & Wald = 167,0 (4 gl) & $<$0,001 \\
+I(Prop. utilitários/pesados = 0) & $-$0,5919 (0,0742) & $<$0,001 & $-$0,5530 (0,0430) & $<$0,001 & $-$0,5061 (0,0445) & $<$0,001 \\
+Prop. utilitários/pesados: bloco inteiro & Wald = 361,8 (4 gl) & $<$0,001 & Wald = 478,5 (4 gl) & $<$0,001 & Wald = 333,8 (4 gl) & $<$0,001 \\
+I(Prop. motocicletas = 0) & $-$0,9598 (0,0937) & $<$0,001 & $-$0,8149 (0,0629) & $<$0,001 & $-$0,7484 (0,0595) & $<$0,001 \\
+Prop. motocicletas: bloco inteiro & Wald = 282,4 (4 gl) & $<$0,001 & Wald = 353,0 (4 gl) & $<$0,001 & Wald = 370,5 (4 gl) & $<$0,001 \\
+Correlação de trabalho $\hat\rho$ & 0 (fixa) &  & 0,572 &  & 0,808 &  \\
+QIC & 7.074,2 &  & 7.183,0 &  & 7.452,6 &  \\
+QIC$_u$ & 6.554,0 &  & 6.832,5 &  & 7.112,7 &  \\
+CIC & 288,1 &  & 203,2 &  & 197,9 &  \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

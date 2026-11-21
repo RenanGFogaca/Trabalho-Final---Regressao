@@ -1,15 +1,15 @@
 \begin{table}[htbp]
 \centering
-\caption{NB2 com e sem termos de mês na base de teste (set/2026 e out/2026), com parâmetros do treino. Os efeitos fixos de mês não preveem meses ausentes do treino.}
+\caption{NB2 com e sem termos de mês na base de teste (set/2026 e out/2026), com parâmetros do treino. Os efeitos fixos de mês não preveem meses ausentes do treino. A ligação canônica não define a média para 1 observação de teste (SAO PAULO), retirada de todos os modelos.}
 \label{tab:sazonalidade_teste}
 \small
 \begin{tabular}{lrrrrrr}
 \toprule
 Versão & Parâmetros & $-2\log L$ & $\Delta(-2\log L)$ & RMSE & MAE & Cobertura IP 95\% \\
 \midrule
-Sem sazonalidade & 19 & 12.486,46 & 6,58 & 30,78 & 20,28 & 95,4\% \\
-Harmônicos (sen/cos) & 21 & 12.479,87 & 0,00 & 30,72 & 20,76 & 95,9\% \\
-Efeitos fixos de mês & 28 & -- & -- & -- & -- & -- \\
+Sem sazonalidade & 29 & 11.913,27 & 1,05 & 25,91 & 16,53 & 96,3\% \\
+Harmônicos (sen/cos) & 31 & 11.912,22 & 0,00 & 25,82 & 16,71 & 96,4\% \\
+Efeitos fixos de mês & 38 & -- & -- & -- & -- & -- \\
 \bottomrule
 \end{tabular}
 \end{table}

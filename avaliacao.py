@@ -1,13 +1,24 @@
 """
-Avaliação do desempenho preditivo dos modelos de Modelagem.py, em duas comparações:
-    Famílias (mesmo preditor, sem termos de mês): Poisson, quase-Poisson, BN (NB2) e BN com ligação canônica
-    Sazonalidade (BN NB2, ligação log, offset): sem termos de mês, harmônicos sen/cos e efeitos fixos de mês
+Renan Gabriel Fogaça 21/11/2026
+
+Avaliação do desempenho preditivo dos modelos de Modelagem.py, em quatro comparações:
+    Famílias (mesmo preditor, sem termos de mês): Poisson, quase-Poisson, BN (NB1), BN (NB2) e BN com ligação
+        canônica
+    Sazonalidade (BN NB2, ligação log): sem termos de mês, harmônicos sen/cos e efeitos fixos de mês
+    Covariáveis (BN NB2): só mesorregião, proporções lineares, + indicadoras de zero, splines + indicadoras
+    Exposição (BN NB2): log(N) como covariável livre (principal; Modelagem.EXPOSICAO) e offset log(N)
+
+Todos os modelos usam a exposição do modelo principal (a fórmula define se log(N) é covariável ou offset),
+exceto a alternativa da comparação de exposição e o efeito fixo de município, em que log(N), constante dentro de
+cada município, é absorvido pelo efeito e entra como offset.
 
 1. Base de teste (últimos meses): parâmetros estimados em todo o treino, métricas no teste. A versão com
    efeitos fixos de mês fica de fora, pois os meses de teste não aparecem no treino.
 2. Validação cruzada 10-fold repetida 5 vezes no treino, com as mesmas partições (por município,
-   estratificadas por mesorregião) para todos os modelos; todos os parâmetros são reestimados em cada fold.
-3. Curva de complexidade (ordem K dos harmônicos) e decomposição viés-variância por bootstrap paramétrico.
+   estratificadas por mesorregião e microrregião) para todos os modelos; todos os parâmetros são reestimados em
+   cada fold.
+3. Curvas de complexidade e decomposição viés-variância por bootstrap paramétrico em dois eixos: ordem K dos
+   harmônicos sazonais e granularidade do efeito espacial (nenhum, mesorregião, microrregião, município).
 
 Fora da amostra, a comparação usa o log-score -2 log L preditivo (e a diferença para o melhor modelo), que já
 penaliza o sobreajuste; AIC e BIC ficam restritos ao ajuste no treino (Modelagem.py). As demais métricas são o
@@ -18,12 +29,13 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.ticker import PercentFormatter
+import statsmodels.api as sm
 from patsy import dmatrices, build_design_matrices
 from scipy import stats
 
 import Modelagem as mod
 from comum import (PASTA_TABELAS, SEMENTE, COR_POISSON, COR_QUASE, COR_SEM, COR_CANONICA, COR_HARM, COR_MES,
-                   TINTA, TINTA_SECUNDARIA, COR_FAIXA, configurar_graficos, salvar_figura, salvar_latex,
+                   COR_NB1, TINTA, TINTA_SECUNDARIA, COR_FAIXA, configurar_graficos, salvar_figura, salvar_latex,
                    registrar_notas, rotulo_periodo, num, pct, media_dp)
 
 
@@ -33,28 +45,50 @@ N_BOOTSTRAP = 200
 
 POISSON = 'Poisson'
 QUASE = 'Quase-Poisson'
-NB_LOG = 'BN (NB2), ligação log'          # sem termos de mês: modelo comum às duas comparações
+NB1 = 'BN (NB1)'
+NB_LOG = 'BN (NB2), ligação log'          # modelo principal (splines + I(zero), sem termos de mês)
 NB_CAN = 'BN, ligação canônica'
 NB_HARM = 'BN (NB2) + harmônicos'
 NB_MES = 'BN (NB2) + efeitos de mês'
+NB_MESO = 'BN (NB2), só mesorregião'
+NB_LIN = 'BN (NB2), proporções lineares'
+NB_ZERO = 'BN (NB2), proporções + I(zero)'
+NB_EXP = f'BN (NB2), {mod.NOMES_EXPOSICAO[mod.OUTRA_EXPOSICAO]}'   # modelo principal com a outra exposição
 
-FAMILIAS = [POISSON, QUASE, NB_LOG, NB_CAN]
-FAMILIAS_VEROSSIMILHANCA = [POISSON, NB_LOG, NB_CAN]
+FAMILIAS = [POISSON, QUASE, NB1, NB_LOG, NB_CAN]
+FAMILIAS_VEROSSIMILHANCA = [POISSON, NB1, NB_LOG, NB_CAN]
 SAZONALIDADE = [NB_LOG, NB_HARM, NB_MES]
-MODELOS = FAMILIAS + [NB_HARM, NB_MES]
+COVARIAVEIS_CMP = [NB_MESO, NB_LIN, NB_ZERO, NB_LOG]
+EXPOSICAO = [NB_LOG, NB_EXP]
+MODELOS = FAMILIAS + [NB_HARM, NB_MES, NB_MESO, NB_LIN, NB_ZERO, NB_EXP]
 MODELOS_TESTE = [m for m in MODELOS if m != NB_MES]
 
 NOMES_TABELA = {
-    POISSON: 'Poisson', QUASE: 'Quase-Poisson',
+    POISSON: 'Poisson', QUASE: 'Quase-Poisson', NB1: 'Binomial Negativa (NB1), ligação log',
     NB_LOG: 'Binomial Negativa (NB2), ligação log', NB_CAN: 'Binomial Negativa, ligação canônica',
 }
 NOMES_SAZONALIDADE = {NB_LOG: 'Sem sazonalidade', NB_HARM: 'Harmônicos (sen/cos)', NB_MES: 'Efeitos fixos de mês'}
-CATEGORIAS = ['MESORREGIAO', 'MES_NUM']   # todos os níveis precisam estar no ajuste para haver previsão
+NOMES_COVARIAVEIS = {NB_MESO: 'Só mesorregião (sem proporções)', NB_LIN: 'Proporções lineares (versão anterior)',
+                     NB_ZERO: 'Proporções lineares + I(zero)', NB_LOG: 'Splines + I(zero) (principal)'}
+NOMES_EXPOSICAO = {NB_LOG: f'{mod.DESCRICAO_EXPOSICAO[mod.EXPOSICAO]} (principal)',
+                   NB_EXP: mod.DESCRICAO_EXPOSICAO[mod.OUTRA_EXPOSICAO]}
+CATEGORIAS = ['MESORREGIAO', 'MICRORREGIAO', 'MES_NUM']   # todos os níveis precisam estar no ajuste para haver previsão
 
 df_treino = mod.carregar_treino()
 m = mod.ajustar_modelos_treino(df_treino)
-FORMULAS_NB2 = {NB_LOG: mod.FORMULA, NB_HARM: mod.FORMULA_HARMONICOS, NB_MES: m.formula_mes}
+FORMULAS_NB2 = {
+    NB_LOG: mod.FORMULA, NB_HARM: mod.FORMULA_HARMONICOS, NB_MES: m.formula_mes,
+    NB_MESO: mod.formula_forma(covariaveis=[]),
+    NB_LIN: mod.FORMULA_LINEAR,
+    NB_ZERO: mod.formula_forma(zero=True),
+    NB_EXP: mod.FORMULA_OUTRA_EXPOSICAO,
+}
 AJUSTES_TREINO_NB2 = {NB_LOG: m.ajuste_nb2, NB_HARM: m.ajuste_nb2_harm, NB_MES: m.ajuste_nb2_mes}
+for modelo in (NB_MESO, NB_LIN, NB_ZERO):
+    AJUSTES_TREINO_NB2[modelo] = mod.ajusta_nb2(FORMULAS_NB2[modelo], df_treino, start_params=m.ajuste_nb2.params)
+AJUSTES_TREINO_NB2[NB_EXP] = mod.ajusta_nb2(
+    FORMULAS_NB2[NB_EXP], df_treino,
+    start_params=mod.converter_inicio(m.ajuste_nb2.params, df_treino, mod.OUTRA_EXPOSICAO))
 
 
 # FUNÇÕES DE AJUSTE, PREVISÃO E AVALIAÇÃO
@@ -70,6 +104,7 @@ def ajustar_modelos(df):
     if not poi.converged:
         raise RuntimeError("O ajuste do MLG Poisson não convergiu.")
     ajustes[POISSON] = poi
+    ajustes[NB1] = mod.ajusta_nb1(mod.FORMULA, df)
 
     y_df, X_df = dmatrices(mod.FORMULA_CANONICA, df, return_type='dataframe')
     alpha_can, beta_can, _ = mod.ajusta_canonica(y_df.iloc[:, 0].to_numpy(dtype=float), X_df.to_numpy(dtype=float))
@@ -89,7 +124,7 @@ def media_prevista(ajustes, modelo, df):
         return mu
     # Ligação log: mesma codificação do ajuste (níveis e categorias de referência) via fórmula
     ajuste = ajustes[POISSON if modelo == QUASE else modelo]
-    return np.asarray(ajuste.predict(df, offset=df['LOG_POP']))
+    return np.asarray(ajuste.predict(df, offset=mod.offset_previsao(ajuste, df)))
 
 
 def distribuicao_preditiva(modelo, mu, ajustes):
@@ -98,8 +133,10 @@ def distribuicao_preditiva(modelo, mu, ajustes):
         return stats.poisson(mu)
     if modelo == QUASE:
         return None
+    if modelo == NB1:
+        return mod.distribuicao_nb(mu, ajustes[NB1].params['alpha'], p=1)   # Var(Y) = (1 + alpha) * mu
     alpha = ajustes[NB_CAN]['alpha'] if modelo == NB_CAN else ajustes[modelo].params['alpha']
-    return stats.nbinom(1 / alpha, 1 / (1 + alpha * mu))   # NB2: Var(Y) = mu + alpha * mu^2
+    return mod.distribuicao_nb(mu, alpha, p=2)                               # Var(Y) = mu + alpha * mu^2
 
 
 def n_parametros(ajustes, modelo):
@@ -162,15 +199,17 @@ def md(resumo, modelo, metrica, **kwargs):
 def sortear_particoes(df, k, n_repeticoes, semente):
     """Fold de cada observação em cada repetição (matriz n_repeticoes x n_obs).
 
-    Os municípios são embaralhados e distribuídos em rodízio dentro de cada mesorregião: cada fold recebe a
-    mesma fração dos municípios de cada mesorregião e todos os meses de um município ficam no mesmo fold.
+    Os municípios são embaralhados e distribuídos em rodízio dentro de cada microrregião (aninhada na
+    mesorregião): cada fold recebe a mesma fração dos municípios de cada região e todos os meses de um município
+    ficam no mesmo fold. Como toda microrregião tem ao menos 3 municípios, os seus municípios caem em folds
+    diferentes e a microrregião sempre aparece no ajuste.
     """
     rng = np.random.default_rng(semente)
-    municipios = df[['MUNICIPIO_CLEAN', 'MESORREGIAO']].drop_duplicates()
+    municipios = df[['MUNICIPIO_CLEAN', 'MESORREGIAO', 'MICRORREGIAO']].drop_duplicates()
     particoes = np.empty((n_repeticoes, len(df)), dtype=int)
     for r in range(n_repeticoes):
         embaralhados = municipios.iloc[rng.permutation(len(municipios))]
-        embaralhados = embaralhados.sort_values('MESORREGIAO', kind='stable')
+        embaralhados = embaralhados.sort_values(['MESORREGIAO', 'MICRORREGIAO'], kind='stable')
         fold = pd.Series(np.arange(len(embaralhados)) % k, index=embaralhados['MUNICIPIO_CLEAN'])
         particoes[r] = df['MUNICIPIO_CLEAN'].map(fold).to_numpy()
     return particoes
@@ -179,28 +218,40 @@ def sortear_particoes(df, k, n_repeticoes, semente):
 # 1. DESEMPENHO NA BASE DE TESTE (parâmetros de todo o treino)
 
 caminho_teste = os.path.join(mod.PASTA_DADOS, "df_teste.parquet")
-if not os.path.exists(caminho_teste):
-    raise FileNotFoundError(f"Base de teste não encontrada em {caminho_teste}. Rode EDA.py para gerá-la.")
 
-df_teste = mod.adiciona_termos_sazonais(pd.read_parquet(caminho_teste))
-meso_novas = set(df_teste['MESORREGIAO']) - set(df_treino['MESORREGIAO'])
-if meso_novas:
-    raise ValueError(f"Mesorregiões ausentes no treino não podem ser previstas: {sorted(meso_novas)}")
+df_teste = mod.adiciona_termos_derivados(pd.read_parquet(caminho_teste))
+for coluna in ['MESORREGIAO', 'MICRORREGIAO', 'MUNICIPIO_CLEAN']:
+    niveis_novos = set(df_teste[coluna]) - set(df_treino[coluna])
+    if niveis_novos:
+        raise ValueError(f"Níveis de {coluna} ausentes no treino não podem ser previstos: {sorted(niveis_novos)}")
 
 ajustes_treino = {
     **AJUSTES_TREINO_NB2,
     POISSON: m.modelo_poi,
+    NB1: mod.ajusta_nb1(mod.FORMULA, df_treino),
     NB_CAN: {'desenho': m.X_df.design_info, 'alpha': m.alpha_can, 'beta': m.beta_can},
 }
-avaliacao_teste, _ = avaliar(ajustes_treino, df_teste, MODELOS_TESTE)
-n_teste = len(df_teste)
+avaliacao_teste, mus_teste = avaliar(ajustes_treino, df_teste, MODELOS_TESTE)
 meses_teste = [rotulo_periodo(p) for p in sorted(df_teste['PERIODO'].unique())]
-if avaliacao_teste['n_excluidas'].iloc[0]:
-    raise RuntimeError(f"Ligação canônica: {avaliacao_teste['n_excluidas'].iloc[0]} observações de teste com "
-                       "eta >= 0 (média indefinida).")
+
+# Observações em que a ligação canônica não define a média (eta >= 0) saem da avaliação de todos os modelos,como na validação cruzada, para que as métricas sejam calculadas nas mesmas observações
+
+n_excluidas_teste = int(avaliacao_teste['n_excluidas'].iloc[0])
+municipios_excluidos_teste = sorted(df_teste.loc[np.isnan(mus_teste[NB_CAN]), 'MUNICIPIO_CLEAN'].unique())
+n_teste = len(df_teste) - n_excluidas_teste
+obs_texto = "1 observação de teste" if n_excluidas_teste == 1 else f"{n_excluidas_teste} observações de teste"
+retirada_texto = "retirada" if n_excluidas_teste == 1 else "retiradas"
+nota_exclusao_teste = (f" A ligação canônica não define a média para {obs_texto} "
+                       f"({', '.join(municipios_excluidos_teste)}), {retirada_texto} de todos os modelos."
+                       if n_excluidas_teste else "")
+if n_excluidas_teste:
+    print(f"   -> Ligação canônica sem média definida em {obs_texto} ({', '.join(municipios_excluidos_teste)}); "
+          f"{retirada_texto} de todos os modelos")
 
 teste_familias = com_deltas(avaliacao_teste, FAMILIAS).set_index('modelo')
 teste_sazonalidade = com_deltas(avaliacao_teste, [NB_LOG, NB_HARM]).set_index('modelo')
+teste_covariaveis = com_deltas(avaliacao_teste, COVARIAVEIS_CMP).set_index('modelo')
+teste_exposicao = com_deltas(avaliacao_teste, EXPOSICAO).set_index('modelo')
 
 print(f"\nBase de teste: {n_teste} observações | meses: {meses_teste}")
 for _, linha in avaliacao_teste.iterrows():
@@ -213,7 +264,7 @@ print(f"   -> {NB_MES}: sem previsão (meses de teste ausentes do treino)")
 
 particoes = sortear_particoes(df_treino, K_FOLDS, N_REPETICOES, SEMENTE)
 print(f"\nValidação cruzada: {K_FOLDS} folds x {N_REPETICOES} repetições (semente {SEMENTE}), "
-      "folds por município estratificados por mesorregião")
+      "folds por município estratificados por microrregião (aninhada na mesorregião)")
 
 resultados_cv = []
 municipios_sem_previsao = set()
@@ -247,8 +298,12 @@ k_por_modelo = resultados_cv.groupby('modelo')['k'].first()
 
 resumo_familias, melhor_familias = resumir_cv(FAMILIAS)
 resumo_sazonalidade, melhor_sazonalidade = resumir_cv(SAZONALIDADE)
+resumo_covariaveis, melhor_covariaveis = resumir_cv(COVARIAVEIS_CMP)
+resumo_exposicao, melhor_exposicao = resumir_cv(EXPOSICAO)
 for titulo, resumo, melhor in [('Famílias', resumo_familias, melhor_familias),
-                               ('Sazonalidade', resumo_sazonalidade, melhor_sazonalidade)]:
+                               ('Sazonalidade', resumo_sazonalidade, melhor_sazonalidade),
+                               ('Covariáveis', resumo_covariaveis, melhor_covariaveis),
+                               ('Exposição', resumo_exposicao, melhor_exposicao)]:
     print(f"   {titulo}:")
     for modelo in resumo.index:
         s = resumo.loc[modelo]
@@ -261,10 +316,7 @@ if n_excluidas_total:
 
 
 # 3. CURVA DE COMPLEXIDADE: ORDEM DOS HARMÔNICOS SAZONAIS (DADOS REAIS)
-# Complexidade = número K de pares sen/cos de frequência k/12 no preditor da NB2. Com 10 meses distintos no
-# treino, só são identificáveis K <= 4 (intercepto + 2K <= 10). Erro no treino (dentro da amostra), na validação
-# cruzada (municípios novos, mesmos meses; mesmas partições) e no teste (meses novos).
-print("\nCurva de complexidade (ordem dos harmônicos)...")
+# Complexidade = número K de pares sen/cos de frequência k/12 no preditor da NB2. Com 10 meses distintos no treino, só são identificáveis K <= 4 (intercepto + 2K <= 10). Erro no treino (dentro da amostra), na validação cruzada (municípios novos, mesmos meses; mesmas partições) e no teste (meses novos).
 
 n_meses_treino = df_treino['MES_NUM'].nunique()
 ORDENS = list(range((n_meses_treino - 1) // 2 + 1))
@@ -282,7 +334,7 @@ FORMULAS_K = {K: formula_harmonicos(K) for K in ORDENS}
 
 def erro_nb2(ajuste, df):
     """-log-verossimilhança média por observação e RMSE da taxa por 10 mil hab."""
-    mu = np.asarray(ajuste.predict(df, offset=df['LOG_POP']))
+    mu = np.asarray(ajuste.predict(df, offset=mod.offset_previsao(ajuste, df)))
     y = df['TOTAL_MULTAS'].to_numpy(dtype=float)
     alpha = ajuste.params['alpha']
     nll = -stats.nbinom(1 / alpha, 1 / (1 + alpha * mu)).logpmf(y).mean()
@@ -312,9 +364,7 @@ for conjunto in (TREINO, VALIDACAO, TESTE_FORA):
 
 
 # 4. DECOMPOSIÇÃO VIÉS-VARIÂNCIA POR BOOTSTRAP PARAMÉTRICO
-# Processo gerador fixado: NB2 com efeitos fixos dos 12 meses, ajustada em treino + teste. Em cada réplica, novas
-# contagens dos meses de treino são simuladas, os modelos de ordem K são reajustados e preveem a taxa nos meses
-# de treino (interpolação) e de teste (extrapolação). Erro quadrático esperado = ruído + viés^2 + variância.
+# Processo gerador fixado: NB2 com efeitos fixos dos 12 meses, ajustada em treino + teste. Em cada réplica, novas contagens dos meses de treino são simuladas, os modelos de ordem K são reajustados e preveem a taxa nos meses de treino (interpolação) e de teste (extrapolação). Erro quadrático esperado = ruído + viés^2 + variância.
 print(f"Decomposição viés-variância ({N_BOOTSTRAP} réplicas de bootstrap paramétrico)...")
 
 df_completo = pd.concat([df_treino, df_teste], ignore_index=True)
@@ -324,7 +374,7 @@ alpha_verdade = verdade.params['alpha']
 MESES_TREINO, MESES_TESTE = 'Meses de treino (interpolação)', 'Meses de teste (extrapolação)'
 pontos = {MESES_TREINO: df_treino, MESES_TESTE: df_teste}
 populacao_pontos = {c: d['POPULACAO'].to_numpy(dtype=float) for c, d in pontos.items()}
-mu_verdade = {c: np.asarray(verdade.predict(d, offset=d['LOG_POP'])) for c, d in pontos.items()}
+mu_verdade = {c: np.asarray(verdade.predict(d, offset=mod.offset_previsao(verdade, d))) for c, d in pontos.items()}
 taxa_verdade = {c: mu_verdade[c] / populacao_pontos[c] * 1e4 for c in pontos}
 ruido = {c: np.mean((mu_verdade[c] + alpha_verdade * mu_verdade[c] ** 2) / populacao_pontos[c] ** 2 * 1e8)
          for c in pontos}
@@ -343,7 +393,8 @@ for b in range(N_BOOTSTRAP):
             falhas += 1
             continue
         for c, d in pontos.items():
-            previsoes[c][K][b] = np.asarray(ajuste.predict(d, offset=d['LOG_POP'])) / populacao_pontos[c] * 1e4
+            previsoes[c][K][b] = (np.asarray(ajuste.predict(d, offset=mod.offset_previsao(ajuste, d)))
+                                  / populacao_pontos[c] * 1e4)
     if (b + 1) % 50 == 0:
         print(f"   -> {b + 1}/{N_BOOTSTRAP} réplicas")
 
@@ -366,7 +417,112 @@ if falhas:
     print(f"   -> {falhas} ajustes sem convergência descartados")
 
 
-# 5. TABELAS
+# 5. GRANULARIDADE DO EFEITO ESPACIAL: CURVA DE COMPLEXIDADE E VIÉS-VARIÂNCIA
+# Complexidade = número de parâmetros do efeito regional na NB2 (mesmo preditor das proporções e exposição): nenhum, mesorregião, microrregião e município (efeito fixo). A NB2 é estimada pela verossimilhança perfilada em alpha (Modelagem.ajusta_nb2_perfil), viável com 644 indicadoras de município. Na validação cruzada os municípios de validação ficam fora do ajuste, então o efeito de município não prevê; ele é avaliado no treino e no teste.
+# A população é constante dentro de cada município, então, com o efeito de município, log(N) não é identificável como covariável: o efeito o absorve, e esse nível usa o offset (as médias ajustadas são as mesmas).
+print("\nGranularidade do efeito espacial...")
+
+NIVEIS = {
+    'Nenhum': mod.formula_forma(**mod.OPCOES_PRINCIPAL, regiao=None),
+    'Mesorregião': mod.FORMULA,
+    'Microrregião': mod.formula_forma(**mod.OPCOES_PRINCIPAL, regiao='C(MICRORREGIAO)'),
+    'Município': mod.formula_forma(**mod.OPCOES_PRINCIPAL, regiao='C(MUNICIPIO_CLEAN)', exposicao='offset'),
+}
+COLUNA_NIVEL = {'Mesorregião': 'MESORREGIAO', 'Microrregião': 'MICRORREGIAO', 'Município': 'MUNICIPIO_CLEAN'}
+NIVEIS_CV = ['Nenhum', 'Mesorregião', 'Microrregião']
+n_param_espaciais = {nivel: df_treino[COLUNA_NIVEL[nivel]].nunique() - 1 if nivel in COLUNA_NIVEL else 0
+                     for nivel in NIVEIS}
+
+
+def erro_perfil(ajuste, alpha, df):
+    """-log-verossimilhança média por observação e RMSE da taxa por 10 mil hab. de uma NB2 (MLG com alpha fixo)."""
+    mu = np.asarray(ajuste.predict(df, offset=mod.offset_previsao(ajuste, df)))
+    y = df['TOTAL_MULTAS'].to_numpy(dtype=float)
+    nll = -mod.distribuicao_nb(mu, alpha).logpmf(y).mean()
+    rmse = np.sqrt(np.mean(((y - mu) / df['POPULACAO'].to_numpy(dtype=float) * 1e4) ** 2))
+    return nll, rmse
+
+
+ajustes_nivel = {nivel: mod.ajusta_nb2_perfil(formula, df_treino) for nivel, formula in NIVEIS.items()}
+linhas_espaco = []
+for nivel, (ajuste, alpha) in ajustes_nivel.items():
+    for conjunto, df in [(TREINO, df_treino), (TESTE_FORA, df_teste)]:
+        nll, rmse = erro_perfil(ajuste, alpha, df)
+        linhas_espaco.append({'nivel': nivel, 'conjunto': conjunto, 'nll': nll, 'rmse': rmse})
+for r in range(N_REPETICOES):
+    for f in range(K_FOLDS):
+        validacao = particoes[r] == f
+        for nivel in NIVEIS_CV:
+            ajuste, alpha = mod.ajusta_nb2_perfil(NIVEIS[nivel], df_treino[~validacao])
+            nll, rmse = erro_perfil(ajuste, alpha, df_treino[validacao])
+            linhas_espaco.append({'nivel': nivel, 'conjunto': VALIDACAO, 'nll': nll, 'rmse': rmse})
+curva_espaco = (pd.DataFrame(linhas_espaco).groupby(['conjunto', 'nivel'], sort=False)[['nll', 'rmse']]
+                .agg(['mean', 'std']))
+alpha_nivel = {nivel: a for nivel, (_, a) in ajustes_nivel.items()}
+for conjunto in (TREINO, VALIDACAO, TESTE_FORA):
+    nll = curva_espaco.loc[conjunto, ('nll', 'mean')]
+    print(f"   -> {conjunto}: -LL média = {dict(np.round(nll, 4))} | menor em {nll.idxmin()}")
+
+# Bootstrap paramétrico: processo gerador = NB2 com efeito fixo de município ajustada em treino + teste. Em cada
+# réplica, as contagens dos meses de treino são simuladas e cada nível é reajustado como MLG com alpha fixado no
+# valor verdadeiro (só a média muda entre os níveis); as previsões da taxa nos pontos de treino (mesmos
+# municípios e meses) e de teste (meses novos) dão viés^2 e variância.
+print(f"   Viés-variância espacial ({N_BOOTSTRAP} réplicas)...")
+verdade_espaco, alpha_verdade_espaco = mod.ajusta_nb2_perfil(NIVEIS['Município'], df_completo)
+mu_verdade_espaco = {c: np.asarray(verdade_espaco.predict(d, offset=mod.offset_previsao(verdade_espaco, d)))
+                     for c, d in pontos.items()}
+taxa_verdade_espaco = {c: mu_verdade_espaco[c] / populacao_pontos[c] * 1e4 for c in pontos}
+ruido_espaco = {c: np.mean((mu_verdade_espaco[c] + alpha_verdade_espaco * mu_verdade_espaco[c] ** 2)
+                           / populacao_pontos[c] ** 2 * 1e8) for c in pontos}
+
+familia_verdade = sm.families.NegativeBinomial(link=sm.families.links.Log(), alpha=alpha_verdade_espaco)
+desenhos = {}
+for nivel, formula in NIVEIS.items():
+    _, X_tr = dmatrices(formula, df_treino, return_type='dataframe')
+    desenhos[nivel] = {
+        'treino': X_tr.to_numpy(),
+        'pontos': {c: np.asarray(build_design_matrices([X_tr.design_info], d)[0]) for c, d in pontos.items()},
+        'inicio': ajustes_nivel[nivel][0].params.to_numpy(),
+        'offset': {c: mod.offset_formula(formula, d) for c, d in pontos.items()},   # 0 com log(N) livre
+    }
+
+rng_espaco = np.random.default_rng([SEMENTE, 200])
+previsoes_espaco = {c: {nivel: np.full((N_BOOTSTRAP, len(d)), np.nan) for nivel in NIVEIS} for c, d in pontos.items()}
+falhas_espaco = 0
+mu_sim = mu_verdade_espaco[MESES_TREINO]
+for b in range(N_BOOTSTRAP):
+    y_sim = rng_espaco.negative_binomial(1 / alpha_verdade_espaco, 1 / (1 + alpha_verdade_espaco * mu_sim))
+    for nivel, desenho in desenhos.items():
+        ajuste = sm.GLM(y_sim, desenho['treino'], family=familia_verdade,
+                        offset=desenho['offset'][MESES_TREINO]).fit(start_params=desenho['inicio'])
+        if not ajuste.converged or not np.all(np.isfinite(ajuste.params)):
+            falhas_espaco += 1
+            continue
+        for c in pontos:
+            previsoes_espaco[c][nivel][b] = np.exp(desenho['pontos'][c] @ ajuste.params + desenho['offset'][c]) \
+                                            / populacao_pontos[c] * 1e4
+    if (b + 1) % 50 == 0:
+        print(f"   -> {b + 1}/{N_BOOTSTRAP} réplicas")
+
+linhas_decomp = []
+for c in pontos:
+    for nivel in NIVEIS:
+        f_boot = previsoes_espaco[c][nivel]
+        vies2 = np.mean((np.nanmean(f_boot, axis=0) - taxa_verdade_espaco[c]) ** 2)
+        variancia = np.mean(np.nanvar(f_boot, axis=0))
+        total = vies2 + variancia + ruido_espaco[c]
+        linhas_decomp.append({'conjunto': c, 'nivel': nivel, 'vies2': vies2, 'variancia': variancia,
+                              'ruido': ruido_espaco[c], 'redutivel': vies2 + variancia, 'total': total,
+                              'fracao_redutivel': (vies2 + variancia) / total})
+decomposicao_espaco = pd.DataFrame(linhas_decomp).set_index(['conjunto', 'nivel'])
+for c in pontos:
+    dc = decomposicao_espaco.loc[c]
+    print(f"   -> {c}: viés² = {dict(np.round(dc['vies2'], 2))} | variância = {dict(np.round(dc['variancia'], 2))}")
+if falhas_espaco:
+    print(f"   -> {falhas_espaco} ajustes sem convergência descartados")
+
+
+# 6. TABELAS
 print("\nExportando tabelas...")
 
 nota_exclusao = (f" A ligação canônica não define a média para {n_excluidas_total} observações de validação, retiradas "
@@ -384,7 +540,8 @@ salvar_latex(
     }),
     "tabela_comparacao_teste.tex",
     caption=(f"Log-score na base de teste ($n = {num(n_teste, 0, matematico=True)}$; {' e '.join(meses_teste)}), com "
-             "parâmetros do treino. $\\Delta$: diferença para o menor valor. O quase-Poisson não tem verossimilhança."),
+             "parâmetros do treino. $\\Delta$: diferença para o menor valor. O quase-Poisson não tem verossimilhança."
+             + nota_exclusao_teste),
     label="tab:comparacao_teste",
 )
 
@@ -430,7 +587,7 @@ salvar_latex(
                                   'Cobertura IP 95\\%']),
     "tabela_sazonalidade_teste.tex",
     caption=(f"NB2 com e sem termos de mês na base de teste ({' e '.join(meses_teste)}), com parâmetros do treino. Os "
-             "efeitos fixos de mês não preveem meses ausentes do treino."),
+             "efeitos fixos de mês não preveem meses ausentes do treino." + nota_exclusao_teste),
     label="tab:sazonalidade_teste",
 )
 
@@ -449,6 +606,51 @@ salvar_latex(
     caption=(f"NB2 com e sem termos de mês na validação cruzada: média (DP) nos {n_folds_total} folds; $\\Delta$ "
              "pareado em relação à melhor versão do fold."),
     label="tab:sazonalidade_cv",
+)
+
+# Covariáveis: as proporções melhoram a previsão? (validação cruzada e teste)
+linhas = []
+for x in COVARIAVEIS_CMP:
+    t = teste_covariaveis.loc[x]
+    linhas.append([NOMES_COVARIAVEIS[x], num(k_por_modelo[x], 0), md(resumo_covariaveis, x, 'menos2ll'),
+                   md(resumo_covariaveis, x, 'd_menos2ll'), f"{melhor_covariaveis[x]}/{n_folds_total}",
+                   md(resumo_covariaveis, x, 'RMSE'), num(t['menos2ll'], 2), num(t['d_menos2ll'], 2), num(t['RMSE'], 2)])
+salvar_latex(
+    pd.DataFrame(linhas, columns=pd.MultiIndex.from_tuples([
+        ('', 'Proporções no preditor'), ('', 'Parâm.'),
+        ('Validação cruzada', '$-2\\log L$'), ('Validação cruzada', '$\\Delta(-2\\log L)$'),
+        ('Validação cruzada', 'Menor $-2\\log L$'), ('Validação cruzada', 'RMSE'),
+        ('Teste', '$-2\\log L$'), ('Teste', '$\\Delta(-2\\log L)$'), ('Teste', 'RMSE')])),
+    "tabela_covariaveis_avaliacao.tex",
+    caption=(f"NB2 (ligação log, {mod.DESCRICAO_EXPOSICAO[mod.EXPOSICAO]}, mesorregião) com diferentes formas das "
+             f"proporções: validação cruzada "
+             f"{K_FOLDS}-fold $\\times$ {N_REPETICOES} (média (DP) nos {n_folds_total} folds; $\\Delta$ pareado em relação "
+             f"à melhor versão do fold) e base de teste ({' e '.join(meses_teste)}). RMSE da taxa por 10 mil hab."
+             + nota_exclusao + nota_exclusao_teste),
+    label="tab:covariaveis_avaliacao",
+)
+
+# Exposição: offset log(N) x log(N) livre (validação cruzada e teste)
+linhas = []
+for x in EXPOSICAO:
+    t = teste_exposicao.loc[x]
+    linhas.append([NOMES_EXPOSICAO[x], num(k_por_modelo[x], 0), md(resumo_exposicao, x, 'menos2ll'),
+                   md(resumo_exposicao, x, 'd_menos2ll'), f"{melhor_exposicao[x]}/{n_folds_total}",
+                   md(resumo_exposicao, x, 'RMSE'), md(resumo_exposicao, x, 'cobertura', casas=1, escala=100, sufixo="\\%"),
+                   num(t['menos2ll'], 2), num(t['d_menos2ll'], 2), num(t['RMSE'], 2)])
+salvar_latex(
+    pd.DataFrame(linhas, columns=pd.MultiIndex.from_tuples([
+        ('', 'Exposição'), ('', 'Parâm.'),
+        ('Validação cruzada', '$-2\\log L$'), ('Validação cruzada', '$\\Delta(-2\\log L)$'),
+        ('Validação cruzada', 'Menor $-2\\log L$'), ('Validação cruzada', 'RMSE'),
+        ('Validação cruzada', 'Cobertura IP 95\\%'),
+        ('Teste', '$-2\\log L$'), ('Teste', '$\\Delta(-2\\log L)$'), ('Teste', 'RMSE')])),
+    "tabela_exposicao_avaliacao.tex",
+    caption=(f"Forma principal das proporções com $\\log N_i$ como covariável livre e com offset $\\log N_i$ "
+             f"(coeficiente fixo em 1): validação cruzada "
+             f"{K_FOLDS}-fold $\\times$ {N_REPETICOES} (média (DP) nos {n_folds_total} folds; $\\Delta$ pareado) e base de "
+             f"teste ({' e '.join(meses_teste)}). RMSE da taxa por 10 mil hab." + nota_exclusao + nota_exclusao_teste),
+    label="tab:exposicao_avaliacao",
 )
 
 # Curva de complexidade
@@ -491,6 +693,51 @@ salvar_latex(
     label="tab:vies_variancia",
 )
 
+# Granularidade espacial: curva de complexidade
+def celula_curva(conjunto, nivel, metrica, casas):
+    if (conjunto, nivel) not in curva_espaco.index:
+        return '--'
+    media = curva_espaco.loc[(conjunto, nivel), (metrica, 'mean')]
+    if conjunto == VALIDACAO:
+        return media_dp(media, curva_espaco.loc[(conjunto, nivel), (metrica, 'std')], casas=casas)
+    return num(media, casas)
+
+
+salvar_latex(
+    pd.DataFrame(
+        [[nivel, num(n_param_espaciais[nivel], 0), num(alpha_nivel[nivel], 4)] +
+         [celula_curva(c, nivel, 'nll', 4) for c in (TREINO, VALIDACAO, TESTE_FORA)] +
+         [celula_curva(c, nivel, 'rmse', 2) for c in (TREINO, VALIDACAO, TESTE_FORA)]
+         for nivel in NIVEIS],
+        columns=pd.MultiIndex.from_tuples([
+            ('', 'Efeito regional'), ('', 'Parâm. regionais'), ('', '$\\hat\\alpha$'),
+            ('$-$Log-veross. média', TREINO), ('$-$Log-veross. média', VALIDACAO), ('$-$Log-veross. média', TESTE_FORA),
+            ('RMSE da taxa', TREINO), ('RMSE da taxa', VALIDACAO), ('RMSE da taxa', TESTE_FORA)])),
+    "tabela_granularidade.tex",
+    caption=("Curva de complexidade da NB2 segundo a granularidade do efeito regional (proporções e exposição do "
+             "modelo principal em todos os níveis; com efeito de município, $\\log N_i$ é constante dentro do "
+             "município e é absorvido pelo efeito, que usa o offset). Na validação cruzada os municípios de "
+             "validação ficam fora do ajuste, então o "
+             "efeito de município só é avaliado no treino e no teste (meses novos dos mesmos municípios)."),
+    label="tab:granularidade",
+)
+
+linhas = []
+for c in pontos:
+    for i, nivel in enumerate(NIVEIS):
+        dk = decomposicao_espaco.loc[(c, nivel)]
+        linhas.append([c if i == 0 else '', nivel, num(dk['vies2'], 2), num(dk['variancia'], 2),
+                       num(dk['redutivel'], 2), num(dk['ruido'], 1), pct(dk['fracao_redutivel'], 2)])
+salvar_latex(
+    pd.DataFrame(linhas, columns=['Conjunto de pontos', 'Efeito regional', 'Viés$^2$', 'Variância', 'Viés$^2$ + var.',
+                                  'Ruído', 'Fração redutível']),
+    "tabela_granularidade_vies_variancia.tex",
+    caption=(f"Decomposição viés-variância da taxa prevista segundo a granularidade do efeito regional, por bootstrap "
+             f"paramétrico ({N_BOOTSTRAP} réplicas; processo gerador: NB2 com efeito fixo de município, "
+             f"$\\alpha = {num(alpha_verdade_espaco, 4, matematico=True)}$)."),
+    label="tab:granularidade_vies_variancia",
+)
+
 # Resumo completo para consulta
 with open(os.path.join(PASTA_TABELAS, "resumo_avaliacao.txt"), "w", encoding="utf-8") as f:
     f.write(f"DESEMPENHO NA BASE DE TESTE (n = {n_teste}, {', '.join(meses_teste)}; parametros do treino)\n")
@@ -500,11 +747,18 @@ with open(os.path.join(PASTA_TABELAS, "resumo_avaliacao.txt"), "w", encoding="ut
     f.write(teste_familias.to_string(float_format=lambda v: f"{v:.4f}"))
     f.write("\n\nSazonalidade:\n")
     f.write(teste_sazonalidade.to_string(float_format=lambda v: f"{v:.4f}"))
+    f.write("\n\nCovariaveis:\n")
+    f.write(teste_covariaveis.to_string(float_format=lambda v: f"{v:.4f}"))
+    f.write("\n\nExposicao (log(N) livre x offset):\n")
+    f.write(teste_exposicao.to_string(float_format=lambda v: f"{v:.4f}"))
     f.write(f"\n\nVALIDACAO CRUZADA {K_FOLDS}-FOLD REPETIDA {N_REPETICOES} VEZES (semente {SEMENTE})\n")
-    f.write("Folds por municipio, estratificados por mesorregiao; mesmas particoes para todos os modelos.\n")
+    f.write("Folds por municipio, estratificados por mesorregiao e microrregiao; mesmas particoes para todos os "
+            "modelos.\n")
     f.write("RMSE e MAE na taxa por 10 mil habitantes; cobertura do intervalo de predicao de 95%.\n")
     for titulo, resumo, melhor in [('FAMILIAS', resumo_familias, melhor_familias),
-                                   ('SAZONALIDADE (NB2)', resumo_sazonalidade, melhor_sazonalidade)]:
+                                   ('SAZONALIDADE (NB2)', resumo_sazonalidade, melhor_sazonalidade),
+                                   ('COVARIAVEIS (NB2)', resumo_covariaveis, melhor_covariaveis),
+                                   ('EXPOSICAO (NB2)', resumo_exposicao, melhor_exposicao)]:
         f.write(f"\n{titulo} (Delta pareado em relacao ao melhor da comparacao em cada fold)\n\n")
         f.write(resumo.to_string(float_format=lambda v: f"{v:.4f}"))
         f.write("\n\nFolds com o menor -2 log L:\n")
@@ -522,16 +776,30 @@ with open(os.path.join(PASTA_TABELAS, "resumo_avaliacao.txt"), "w", encoding="ut
     f.write("Erro quadratico da taxa por 10 mil hab.; total = vies2 + variancia + ruido\n\n")
     f.write(decomposicao.to_string(float_format=lambda v: f"{v:.4f}"))
     f.write(f"\nAjustes sem convergencia descartados: {falhas}\n")
+    f.write("\nGRANULARIDADE DO EFEITO ESPACIAL (NB2 por verossimilhanca perfilada)\n")
+    f.write("alpha por nivel: " + ", ".join(f"{k} = {v:.6f}" for k, v in alpha_nivel.items()) + "\n\n")
+    f.write(curva_espaco.to_string(float_format=lambda v: f"{v:.4f}"))
+    f.write(f"\n\nDECOMPOSICAO VIES-VARIANCIA ESPACIAL (verdade: NB2 com efeito fixo de municipio, "
+            f"alpha = {alpha_verdade_espaco:.6f}; reajustes com alpha fixo)\n\n")
+    f.write(decomposicao_espaco.to_string(float_format=lambda v: f"{v:.4f}"))
+    f.write(f"\nAjustes sem convergencia descartados: {falhas_espaco}\n")
     f.write("\nFigura 11: a versao com efeitos fixos de mes foi omitida porque, no treino, a media dos seus residuos\n"
             "em cada mes e aproximadamente zero por construcao.\n")
 
 registrar_notas("avaliacao.py", f"""
 Base de teste: {n_teste} observações de {' e '.join(meses_teste)}, previstas com os parâmetros estimados em todo o
-treino. A versão com efeitos fixos de mês não prevê meses ausentes do treino e fica de fora do teste.
+treino. A versão com efeitos fixos de mês não prevê meses ausentes do treino e fica de fora do teste.{nota_exclusao_teste}
 Validação cruzada: {K_FOLDS}-fold repetida {N_REPETICOES} vezes (semente {SEMENTE}) no treino. Cada fold reúne
-municípios inteiros (todos os seus meses), estratificados por mesorregião, e as partições são as mesmas para todos
-os modelos, de modo que as comparações são pareadas por fold; todos os parâmetros, inclusive alpha, são
-reestimados nos 9 folds de ajuste. Média de {num(por_fold['n'].mean(), 0)} observações por fold de validação.
+municípios inteiros (todos os seus meses), estratificados por microrregião (aninhada na mesorregião), e as partições
+são as mesmas para todos os modelos, de modo que as comparações são pareadas por fold; todos os parâmetros, inclusive
+alpha, são reestimados nos 9 folds de ajuste. Média de {num(por_fold['n'].mean(), 0)} observações por fold de
+validação. A NB1 (Var = mu + alpha mu) entra na comparação de famílias.
+Covariáveis: NB2 só com mesorregião, com as proporções lineares (versão anterior), com indicadoras de proporção
+nula e com splines + indicadoras (modelo principal; Modelagem.py), nas mesmas partições; mostra se as proporções
+melhoram a previsão para municípios fora do ajuste e para meses novos.
+Exposição: a forma principal das proporções com log(N) como covariável livre (sem offset) e com offset log(N)
+(coeficiente fixo em 1), nas mesmas partições; os parâmetros, inclusive o coeficiente de log(N), são reestimados
+em cada fold. Modelo principal: {mod.NOMES_EXPOSICAO[mod.EXPOSICAO]}; todos os demais modelos usam a mesma exposição.
 Log-score: -2 log L preditivo, com a log-verossimilhança da distribuição ajustada avaliada nas observações fora do
 ajuste; Delta é a diferença para o melhor modelo da comparação no mesmo fold (ou no teste). Por ser fora da
 amostra, o log-score já penaliza o sobreajuste, e AIC/BIC ficam restritos ao ajuste no treino.
@@ -549,6 +817,14 @@ meses ajustada em treino e teste (alpha = {num(alpha_verdade, 4)}). Em cada rép
 são simuladas e os modelos reajustados; viés^2 e variância das previsões da taxa são medidos em relação à taxa
 verdadeira, nos meses de treino (interpolação) e de teste (extrapolação), e o ruído é Var(Y_i)/N_i^2. A simulação
 não reproduz a correlação entre os meses de um mesmo município.
+Granularidade espacial: NB2 com as proporções do modelo principal e efeito regional por nenhum, mesorregião
+({n_param_espaciais['Mesorregião']} parâmetros), microrregião ({n_param_espaciais['Microrregião']}) ou município
+({n_param_espaciais['Município']}; com o efeito de município, log(N) é constante dentro do município e entra como
+offset, pois o efeito o absorve), estimada pela verossimilhança perfilada em alpha. Curva: erro no treino, na
+validação cruzada (sem o efeito de município, que não prevê municípios fora do ajuste) e no teste. Viés-variância:
+bootstrap paramétrico com {N_BOOTSTRAP} réplicas; processo gerador: NB2 com efeito fixo de município ajustada em
+treino e teste (alpha = {num(alpha_verdade_espaco, 4)}); nas réplicas, cada nível é reajustado como MLG com alpha
+fixado no valor verdadeiro, de modo que só a estrutura da média varia entre os níveis.
 """)
 
 
@@ -556,10 +832,11 @@ não reproduz a correlação entre os meses de um mesmo município.
 print("Gerando gráficos...")
 configurar_graficos()
 
-CORES = {POISSON: COR_POISSON, QUASE: COR_QUASE, NB_LOG: COR_SEM, NB_CAN: COR_CANONICA, NB_MES: COR_MES,
-         NB_HARM: COR_HARM}
-ROTULOS_CURTOS = {POISSON: 'Poisson', QUASE: 'Quase-\nPoisson', NB_LOG: 'BN\nligação log',
-                  NB_CAN: 'BN\nligação canônica', NB_HARM: 'BN +\nharmônicos', NB_MES: 'BN +\nefeitos de mês'}
+CORES = {POISSON: COR_POISSON, QUASE: COR_QUASE, NB1: COR_NB1, NB_LOG: COR_SEM, NB_CAN: COR_CANONICA,
+         NB_MES: COR_MES, NB_HARM: COR_HARM}
+ROTULOS_CURTOS = {POISSON: 'Poisson', QUASE: 'Quase-\nPoisson', NB1: 'BN (NB1)\nligação log',
+                  NB_LOG: 'BN (NB2)\nligação log', NB_CAN: 'BN\nligação canônica', NB_HARM: 'BN +\nharmônicos',
+                  NB_MES: 'BN +\nefeitos de mês'}
 SEM_VEROSSIMILHANCA = 'sem\nverossimilhança'
 
 
@@ -598,7 +875,7 @@ dif_logscore = diferenca_pareada('menos2ll', NB_LOG)
 fig, axes = plt.subplots(2, 2, figsize=(13, 9))
 painel_folds(axes[0, 0], FAMILIAS, dif_logscore, {QUASE: SEM_VEROSSIMILHANCA, NB_LOG: 'referência\n($\\Delta$ = 0)'},
              "(a) $-2\\log L$ preditivo em relação à BN (NB2) com ligação log", "$\\Delta(-2\\log L)$ no fold (escala log)")
-positivos = all((dif_logscore[x] > 0).all() for x in (POISSON, NB_CAN))
+positivos = all((dif_logscore[x] > 0).all() for x in (POISSON, NB1, NB_CAN))
 axes[0, 0].set_yscale('log' if positivos else 'symlog')
 painel_folds(axes[0, 1], FAMILIAS, {x: por_modelo[x]['RMSE'] for x in FAMILIAS}, {},
              "(b) RMSE da taxa prevista", "Multas por 10 mil hab.")
@@ -748,12 +1025,59 @@ fig.suptitle(f"Decomposição viés-variância por bootstrap paramétrico ({N_BO
 fig.tight_layout()
 salvar_figura(fig, "fig13_vies_variancia.png")
 
+# Figura 20: granularidade do efeito espacial (curva de complexidade e viés-variância)
+niveis = list(NIVEIS)
+x_niveis = np.arange(len(niveis))
+rotulos_niveis = [f"{nivel}\n(+{n_param_espaciais[nivel]})" for nivel in niveis]
+fig, axes = plt.subplots(1, 3, figsize=(16, 5))
+ax = axes[0]
+for conjunto in (TREINO, VALIDACAO, TESTE_FORA):
+    valores = curva_espaco.loc[conjunto, ('nll', 'mean')].reindex(niveis)
+    rotulo_conjunto = 'Validação cruzada\n(sem município: fora do ajuste)' if conjunto == VALIDACAO else conjunto
+    ax.plot(x_niveis, valores.to_numpy(), 'o-', color=CORES_CONJUNTO[conjunto], linewidth=2, markersize=7,
+            markeredgecolor='white', label=rotulo_conjunto, zorder=3)
+    if conjunto != TREINO:
+        melhor = valores.idxmin()
+        ax.plot(niveis.index(melhor), valores[melhor], 'o', markersize=14, markerfacecolor='none',
+                markeredgecolor=CORES_CONJUNTO[conjunto], markeredgewidth=1.5, zorder=4)
+ax.set_xticks(x_niveis, rotulos_niveis)
+ax.set_xlim(-0.4, len(niveis) - 0.6)
+ax.set_xlabel("Efeito regional (parâmetros)")
+ax.set_ylabel("$-$Log-verossimilhança por observação")
+ax.set_title("(a) Curva de complexidade (dados reais)")
+ax.legend(loc='lower left', frameon=True, fontsize=9, title='Erro em (círculo: menor)', title_fontsize=9)
+ax.grid(axis='x', visible=False)
+for ax, c, letra in zip(axes[1:], pontos, 'bc'):
+    dc = decomposicao_espaco.loc[c].reindex(niveis)
+    for serie, cor, nome in [('vies2', COR_POISSON, 'Viés$^2$'), ('variancia', COR_QUASE, 'Variância'),
+                             ('redutivel', TINTA, 'Viés$^2$ + variância')]:
+        ax.plot(x_niveis, dc[serie], 'o-', color=cor, linewidth=2, markersize=7, markeredgecolor='white', label=nome,
+                zorder=3)
+    melhor = int(np.argmin(dc['redutivel'].to_numpy()))
+    ax.plot(melhor, dc['redutivel'].iloc[melhor], 'o', markersize=14, markerfacecolor='none', markeredgecolor=TINTA,
+            markeredgewidth=1.5, zorder=4)
+    ax.text(0.98, 0.97, f"ruído irredutível = {num(ruido_espaco[c], 0)}\n(igual em todos os níveis)",
+            transform=ax.transAxes, ha='right', va='top', fontsize=9, color=TINTA_SECUNDARIA)
+    ax.set_xticks(x_niveis, rotulos_niveis)
+    ax.set_xlim(-0.4, len(niveis) - 0.6)
+    ax.set_xlabel("Efeito regional (parâmetros)")
+    ax.set_ylabel("Erro quadrático (taxa por 10 mil hab.)$^2$")
+    ax.set_title(f"({letra}) {c}")
+    ax.set_ylim(bottom=0)
+    ax.grid(axis='x', visible=False)
+axes[1].legend(loc='center left', frameon=True, fontsize=9)
+fig.suptitle(f"Granularidade do efeito espacial na BN (NB2): complexidade e viés-variância ({N_BOOTSTRAP} réplicas)")
+fig.tight_layout()
+salvar_figura(fig, "fig20_granularidade.png")
+
 print("\n" + "=" * 65)
 print(f"Tabelas geradas em '{PASTA_TABELAS}':")
 for nome in ["tabela_comparacao_teste.tex", "tabela_cv_verossimilhanca.tex", "tabela_cv_previsao.tex",
-             "tabela_sazonalidade_teste.tex", "tabela_sazonalidade_cv.tex", "tabela_curva_complexidade.tex",
-             "tabela_vies_variancia.tex", "cv_resultados_folds.csv", "resumo_avaliacao.txt"]:
+             "tabela_sazonalidade_teste.tex", "tabela_sazonalidade_cv.tex", "tabela_covariaveis_avaliacao.tex",
+             "tabela_exposicao_avaliacao.tex",
+             "tabela_curva_complexidade.tex", "tabela_vies_variancia.tex", "tabela_granularidade.tex",
+             "tabela_granularidade_vies_variancia.tex", "cv_resultados_folds.csv", "resumo_avaliacao.txt"]:
     print(f"  - {nome}")
 print("Imagens: fig7_cv_metricas.png, fig8_cv_observado_previsto.png, fig9_cv_sazonalidade.png, "
-      "fig11_residuos_mes.png, fig12_curva_complexidade.png, fig13_vies_variancia.png")
+      "fig11_residuos_mes.png, fig12_curva_complexidade.png, fig13_vies_variancia.png, fig20_granularidade.png")
 print("=" * 65)

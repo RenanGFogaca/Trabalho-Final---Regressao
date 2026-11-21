@@ -1,8 +1,11 @@
 """
+Renan Gabriel Fogaça 21/11/2026
+
 Processamento da base de infrações lavradas do DETRAN-SP.
 
 Agrega as multas por município x mês, calcula as covariáveis (proporções de multas em placas de outra UF,
-utilitários/pesados e motocicletas) e integra a população do Censo 2022 e a mesorregião (APIs do IBGE).
+utilitários/pesados e motocicletas) e integra a população do Censo 2022, a mesorregião e a microrregião (APIs do
+IBGE).
 
 Saídas:
     Dados/df_detran.parquet           base bruta padronizada (uma linha por combinação município x infração x ...)
@@ -125,13 +128,18 @@ def consultar_ibge():
         {
             'MUNICIPIO_CLEAN': normalizar_nome(item['nome']),
             'MESORREGIAO': normalizar_nome(item['microrregiao']['mesorregiao']['nome']),
+            'MICRORREGIAO': normalizar_nome(item['microrregiao']['nome']),
         }
         for item in resposta_reg.json()
     ])
     return pd.merge(df_pop, df_reg, on='MUNICIPIO_CLEAN', how='left').drop_duplicates(subset=['MUNICIPIO_CLEAN'])
 
 
-if args.atualizar_ibge or not os.path.exists(CAMINHO_IBGE):
+COLUNAS_IBGE = ['MUNICIPIO_CLEAN', 'POPULACAO', 'MESORREGIAO', 'MICRORREGIAO']
+
+# O cache é refeito se faltar alguma coluna (versões antigas não guardavam a microrregião)
+cache_valido = os.path.exists(CAMINHO_IBGE) and set(COLUNAS_IBGE) <= set(pd.read_parquet(CAMINHO_IBGE).columns)
+if args.atualizar_ibge or not cache_valido:
     print("   -> Consultando as APIs do IBGE...")
     df_ibge = consultar_ibge()
     df_ibge.to_parquet(CAMINHO_IBGE, index=False, compression="zstd")
@@ -139,8 +147,6 @@ if args.atualizar_ibge or not os.path.exists(CAMINHO_IBGE):
 else:
     df_ibge = pd.read_parquet(CAMINHO_IBGE)
     print(f"   -> Dados do IBGE lidos do cache {CAMINHO_IBGE} (use --atualizar-ibge para consultar de novo)")
-
-COLUNAS_IBGE = ['MUNICIPIO_CLEAN', 'POPULACAO', 'MESORREGIAO']
 
 
 # 4. MERGE FINAL E VARIÁVEIS ESTRUTURAIS
@@ -164,6 +170,7 @@ df_final['TAXA_MULTAS_10K'] = (df_final['TOTAL_MULTAS'] / df_final['POPULACAO'])
 df_final['MES'] = df_final['MES'].astype(str)
 df_final['ANO'] = df_final['ANO'].astype(str)
 df_final['MESORREGIAO'] = df_final['MESORREGIAO'].fillna('OUTROS').astype(str)
+df_final['MICRORREGIAO'] = df_final['MICRORREGIAO'].fillna('OUTROS').astype(str)
 
 n_municipios = df_final['MUNICIPIO_CLEAN'].nunique()
 assert n_municipios == N_MUNICIPIOS_SP, f"Esperados {N_MUNICIPIOS_SP} municípios após o merge, obtidos {n_municipios}."
@@ -183,6 +190,7 @@ painel['TOTAL_MULTAS'] = painel['TOTAL_MULTAS'].fillna(0).astype('int64')
 painel['LOG_POP'] = np.log(painel['POPULACAO'])
 painel['TAXA_MULTAS_10K'] = painel['TOTAL_MULTAS'] / painel['POPULACAO'] * 10000
 painel['MESORREGIAO'] = painel['MESORREGIAO'].fillna('OUTROS').astype(str)
+painel['MICRORREGIAO'] = painel['MICRORREGIAO'].fillna('OUTROS').astype(str)
 painel['PERIODO'] = painel['ANO'] + "-" + painel['MES'].str.zfill(2)
 painel = painel.sort_values(['MUNICIPIO_CLEAN', 'PERIODO']).reset_index(drop=True)
 

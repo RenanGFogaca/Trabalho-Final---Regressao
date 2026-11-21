@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\caption{Forma principal das proporções com $\log N_i$ como covariável livre e com offset $\log N_i$ (coeficiente fixo em 1): validação cruzada 10-fold $\times$ 5 (média (DP) nos 50 folds; $\Delta$ pareado) e base de teste (set/2026 e out/2026). RMSE da taxa por 10 mil hab. A ligação canônica não define a média para 113 observações de validação, retiradas de todos os modelos nesses folds. A ligação canônica não define a média para 1 observação de teste (SAO PAULO), retirada de todos os modelos.}
+\label{tab:exposicao_avaliacao}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+\multicolumn{2}{c}{} & \multicolumn{5}{c}{Validação cruzada} & \multicolumn{3}{c}{Teste} \\
+Exposição & Parâm. & $-2\log L$ & $\Delta(-2\log L)$ & Menor $-2\log L$ & RMSE & Cobertura IP 95\% & $-2\log L$ & $\Delta(-2\log L)$ & RMSE \\
+\midrule
+$\log N_i$ como covariável (principal) & 29 & 5.869,93 (272,32) & 0,32 (2,23) & 49/50 & 25,02 (4,06) & 95,2\% (1,8\%) & 11.913,27 & 0,00 & 25,91 \\
+offset $\log N_i$ & 28 & 5.956,04 (264,33) & 86,42 (31,22) & 1/50 & 26,44 (4,37) & 94,6\% (1,7\%) & 12.078,36 & 165,09 & 27,78 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

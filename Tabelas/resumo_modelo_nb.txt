@@ -1,38 +1,49 @@
-alpha (NB2, MV) = 0.578511  EP = 0.010365
+alpha (NB2, MV) = 0.406153  EP = 0.007573
+Exposicao: log(N) livre | formula: TOTAL_MULTAS ~ PROP_OUTRA_UF + PROP_OUTRA_UF_NL1 + PROP_OUTRA_UF_NL2 + PROP_OUTRA_UF_ZERO + PROP_UTILITARIOS + PROP_UTILITARIOS_NL1 + PROP_UTILITARIOS_NL2 + PROP_UTILITARIOS_ZERO + PROP_MOTOS + PROP_MOTOS_NL1 + PROP_MOTOS_NL2 + PROP_MOTOS_ZERO + C(MESORREGIAO) + LOG_POP
 Mesorregiao de referencia: ARACATUBA
 
                  Generalized Linear Model Regression Results                  
 ==============================================================================
 Dep. Variable:           TOTAL_MULTAS   No. Observations:                 6220
-Model:                            GLM   Df Residuals:                     6202
-Model Family:        NegativeBinomial   Df Model:                           17
+Model:                            GLM   Df Residuals:                     6192
+Model Family:        NegativeBinomial   Df Model:                           27
 Link Function:                    Log   Scale:                          1.0000
-Method:                          IRLS   Log-Likelihood:                -30756.
-Date:                Thu, 19 Nov 2026   Deviance:                       6741.9
-Time:                        16:23:38   Pearson chi2:                 7.75e+03
-No. Iterations:                    14   Pseudo R-squ. (CS):            0.08112
+Method:                          IRLS   Log-Likelihood:                -29574.
+Date:                Sat, 21 Nov 2026   Deviance:                       6498.0
+Time:                        19:10:23   Pearson chi2:                 8.94e+03
+No. Iterations:                    41   Pseudo R-squ. (CS):              1.000
 Covariance Type:            nonrobust                                         
 ==================================================================================================================
                                                      coef    std err          z      P>|z|      [0.025      0.975]
 ------------------------------------------------------------------------------------------------------------------
-Intercept                                         -6.0145      0.052   -114.815      0.000      -6.117      -5.912
-C(MESORREGIAO)[T.ARARAQUARA]                       0.6770      0.070      9.726      0.000       0.541       0.813
-C(MESORREGIAO)[T.ASSIS]                            0.6470      0.062     10.496      0.000       0.526       0.768
-C(MESORREGIAO)[T.BAURU]                            0.3116      0.055      5.645      0.000       0.203       0.420
-C(MESORREGIAO)[T.CAMPINAS]                         0.4271      0.056      7.645      0.000       0.318       0.537
-C(MESORREGIAO)[T.ITAPETININGA]                     0.0641      0.061      1.048      0.295      -0.056       0.184
-C(MESORREGIAO)[T.LITORAL SUL PAULISTA]             0.5518      0.074      7.496      0.000       0.407       0.696
-C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]     0.0209      0.060      0.349      0.727      -0.097       0.139
-C(MESORREGIAO)[T.MARILIA]                          0.5249      0.072      7.310      0.000       0.384       0.666
-C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]       0.0790      0.057      1.394      0.163      -0.032       0.190
-C(MESORREGIAO)[T.PIRACICABA]                       0.5819      0.065      8.907      0.000       0.454       0.710
-C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]              0.3532      0.056      6.316      0.000       0.244       0.463
-C(MESORREGIAO)[T.RIBEIRAO PRETO]                   0.2256      0.053      4.222      0.000       0.121       0.330
-C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]            0.1298      0.051      2.566      0.010       0.031       0.229
-C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]         0.0958      0.060      1.609      0.108      -0.021       0.212
-PROP_OUTRA_UF                                      0.4760      0.102      4.657      0.000       0.276       0.676
-PROP_UTILITARIOS                                   0.2594      0.074      3.522      0.000       0.115       0.404
-PROP_MOTOS                                        -0.1620      0.046     -3.485      0.000      -0.253      -0.071
+Intercept                                         -3.2222      0.127    -25.363      0.000      -3.471      -2.973
+C(MESORREGIAO)[T.ARARAQUARA]                       0.4053      0.061      6.672      0.000       0.286       0.524
+C(MESORREGIAO)[T.ASSIS]                            0.3861      0.054      7.172      0.000       0.281       0.492
+C(MESORREGIAO)[T.BAURU]                            0.1787      0.048      3.694      0.000       0.084       0.273
+C(MESORREGIAO)[T.CAMPINAS]                         0.1920      0.050      3.864      0.000       0.095       0.289
+C(MESORREGIAO)[T.ITAPETININGA]                    -0.0563      0.053     -1.054      0.292      -0.161       0.048
+C(MESORREGIAO)[T.LITORAL SUL PAULISTA]             0.2207      0.064      3.455      0.001       0.096       0.346
+C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]    -0.0924      0.053     -1.738      0.082      -0.197       0.012
+C(MESORREGIAO)[T.MARILIA]                          0.4602      0.062      7.384      0.000       0.338       0.582
+C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]       0.2096      0.053      3.937      0.000       0.105       0.314
+C(MESORREGIAO)[T.PIRACICABA]                       0.3122      0.057      5.480      0.000       0.201       0.424
+C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]              0.1847      0.049      3.770      0.000       0.089       0.281
+C(MESORREGIAO)[T.RIBEIRAO PRETO]                   0.0227      0.047      0.483      0.629      -0.069       0.115
+C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]            0.0894      0.044      2.011      0.044       0.002       0.176
+C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]        -0.0042      0.052     -0.080      0.936      -0.106       0.098
+PROP_OUTRA_UF                                      3.0703      1.662      1.848      0.065      -0.187       6.327
+PROP_OUTRA_UF_NL1                               -178.0881     52.207     -3.411      0.001    -280.413     -75.764
+PROP_OUTRA_UF_NL2                                306.0916     87.857      3.484      0.000     133.896     478.288
+PROP_OUTRA_UF_ZERO                                -0.6058      0.047    -12.799      0.000      -0.699      -0.513
+PROP_UTILITARIOS                                   1.5432      0.603      2.561      0.010       0.362       2.724
+PROP_UTILITARIOS_NL1                             -15.9290      7.577     -2.102      0.036     -30.779      -1.079
+PROP_UTILITARIOS_NL2                              27.3427     14.655      1.866      0.062      -1.380      56.065
+PROP_UTILITARIOS_ZERO                             -0.5919      0.051    -11.620      0.000      -0.692      -0.492
+PROP_MOTOS                                        -0.8065      0.184     -4.374      0.000      -1.168      -0.445
+PROP_MOTOS_NL1                                     0.4920      0.566      0.869      0.385      -0.617       1.601
+PROP_MOTOS_NL2                                     0.3660      2.001      0.183      0.855      -3.557       4.289
+PROP_MOTOS_ZERO                                   -0.9598      0.059    -16.363      0.000      -1.075      -0.845
+LOG_POP                                            0.7838      0.010     81.790      0.000       0.765       0.803
 ==================================================================================================================
 
 ERROS PADRAO AGRUPADOS POR MUNICIPIO (645 grupos)
@@ -40,180 +51,229 @@ ERROS PADRAO AGRUPADOS POR MUNICIPIO (645 grupos)
                  Generalized Linear Model Regression Results                  
 ==============================================================================
 Dep. Variable:           TOTAL_MULTAS   No. Observations:                 6220
-Model:                            GLM   Df Residuals:                     6202
-Model Family:        NegativeBinomial   Df Model:                           17
+Model:                            GLM   Df Residuals:                     6192
+Model Family:        NegativeBinomial   Df Model:                           27
 Link Function:                    Log   Scale:                          1.0000
-Method:                          IRLS   Log-Likelihood:                -30756.
-Date:                Thu, 19 Nov 2026   Deviance:                       6741.9
-Time:                        16:23:38   Pearson chi2:                 7.75e+03
-No. Iterations:                    14   Pseudo R-squ. (CS):            0.08112
+Method:                          IRLS   Log-Likelihood:                -29574.
+Date:                Sat, 21 Nov 2026   Deviance:                       6498.0
+Time:                        19:10:23   Pearson chi2:                 8.94e+03
+No. Iterations:                    41   Pseudo R-squ. (CS):              1.000
 Covariance Type:              cluster                                         
 ==================================================================================================================
                                                      coef    std err          z      P>|z|      [0.025      0.975]
 ------------------------------------------------------------------------------------------------------------------
-Intercept                                         -6.0145      0.109    -55.090      0.000      -6.229      -5.801
-C(MESORREGIAO)[T.ARARAQUARA]                       0.6770      0.145      4.654      0.000       0.392       0.962
-C(MESORREGIAO)[T.ASSIS]                            0.6470      0.159      4.075      0.000       0.336       0.958
-C(MESORREGIAO)[T.BAURU]                            0.3116      0.119      2.618      0.009       0.078       0.545
-C(MESORREGIAO)[T.CAMPINAS]                         0.4271      0.134      3.194      0.001       0.165       0.689
-C(MESORREGIAO)[T.ITAPETININGA]                     0.0641      0.168      0.381      0.703      -0.266       0.394
-C(MESORREGIAO)[T.LITORAL SUL PAULISTA]             0.5518      0.157      3.525      0.000       0.245       0.859
-C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]     0.0209      0.174      0.121      0.904      -0.319       0.361
-C(MESORREGIAO)[T.MARILIA]                          0.5249      0.131      4.020      0.000       0.269       0.781
-C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]       0.0790      0.151      0.524      0.600      -0.216       0.375
-C(MESORREGIAO)[T.PIRACICABA]                       0.5819      0.181      3.211      0.001       0.227       0.937
-C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]              0.3532      0.123      2.862      0.004       0.111       0.595
-C(MESORREGIAO)[T.RIBEIRAO PRETO]                   0.2256      0.132      1.709      0.087      -0.033       0.484
-C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]            0.1298      0.108      1.200      0.230      -0.082       0.342
-C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]         0.0958      0.133      0.720      0.472      -0.165       0.357
-PROP_OUTRA_UF                                      0.4760      0.239      1.994      0.046       0.008       0.944
-PROP_UTILITARIOS                                   0.2594      0.146      1.779      0.075      -0.026       0.545
-PROP_MOTOS                                        -0.1620      0.098     -1.659      0.097      -0.353       0.029
+Intercept                                         -3.2222      0.539     -5.975      0.000      -4.279      -2.165
+C(MESORREGIAO)[T.ARARAQUARA]                       0.4053      0.108      3.756      0.000       0.194       0.617
+C(MESORREGIAO)[T.ASSIS]                            0.3861      0.100      3.854      0.000       0.190       0.582
+C(MESORREGIAO)[T.BAURU]                            0.1787      0.092      1.933      0.053      -0.003       0.360
+C(MESORREGIAO)[T.CAMPINAS]                         0.1920      0.111      1.733      0.083      -0.025       0.409
+C(MESORREGIAO)[T.ITAPETININGA]                    -0.0563      0.116     -0.485      0.628      -0.284       0.171
+C(MESORREGIAO)[T.LITORAL SUL PAULISTA]             0.2207      0.140      1.575      0.115      -0.054       0.495
+C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]    -0.0924      0.142     -0.651      0.515      -0.371       0.186
+C(MESORREGIAO)[T.MARILIA]                          0.4602      0.144      3.191      0.001       0.178       0.743
+C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]       0.2096      0.128      1.638      0.101      -0.041       0.460
+C(MESORREGIAO)[T.PIRACICABA]                       0.3122      0.121      2.574      0.010       0.074       0.550
+C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]              0.1847      0.092      2.015      0.044       0.005       0.364
+C(MESORREGIAO)[T.RIBEIRAO PRETO]                   0.0227      0.099      0.229      0.819      -0.172       0.217
+C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]            0.0894      0.080      1.116      0.264      -0.068       0.246
+C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]        -0.0042      0.103     -0.040      0.968      -0.206       0.197
+PROP_OUTRA_UF                                      3.0703      2.369      1.296      0.195      -1.572       7.713
+PROP_OUTRA_UF_NL1                               -178.0881     70.381     -2.530      0.011    -316.032     -40.144
+PROP_OUTRA_UF_NL2                                306.0916    118.551      2.582      0.010      73.737     538.446
+PROP_OUTRA_UF_ZERO                                -0.6058      0.099     -6.092      0.000      -0.801      -0.411
+PROP_UTILITARIOS                                   1.5432      0.823      1.876      0.061      -0.069       3.156
+PROP_UTILITARIOS_NL1                             -15.9290     13.358     -1.192      0.233     -42.111      10.253
+PROP_UTILITARIOS_NL2                              27.3427     26.713      1.024      0.306     -25.013      79.698
+PROP_UTILITARIOS_ZERO                             -0.5919      0.064     -9.289      0.000      -0.717      -0.467
+PROP_MOTOS                                        -0.8065      0.321     -2.510      0.012      -1.436      -0.177
+PROP_MOTOS_NL1                                     0.4920      0.803      0.613      0.540      -1.082       2.066
+PROP_MOTOS_NL2                                     0.3660      2.941      0.124      0.901      -5.398       6.130
+PROP_MOTOS_ZERO                                   -0.9598      0.087    -11.044      0.000      -1.130      -0.789
+LOG_POP                                            0.7838      0.057     13.782      0.000       0.672       0.895
 ==================================================================================================================
 
 MODELO COMPARATIVO: LIGACAO CANONICA DA BN (log(N) como covariavel)
-alpha (verossimilhanca perfilada) = 1.263390
-log-verossimilhanca = -33593.5958 | AIC = 67227.1915 | BIC = 67361.9020
+alpha (verossimilhanca perfilada) = 0.618440
+log-verossimilhanca = -30951.1499 | AIC = 61960.2998 | BIC = 62155.6300
 
-Intercept                                        -0.032269
-C(MESORREGIAO)[T.ARARAQUARA]                      0.008904
-C(MESORREGIAO)[T.ASSIS]                           0.005465
-C(MESORREGIAO)[T.BAURU]                           0.006210
-C(MESORREGIAO)[T.CAMPINAS]                        0.007111
-C(MESORREGIAO)[T.ITAPETININGA]                    0.000380
-C(MESORREGIAO)[T.LITORAL SUL PAULISTA]            0.008842
-C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]    0.008266
-C(MESORREGIAO)[T.MARILIA]                         0.005700
-C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]      0.006710
-C(MESORREGIAO)[T.PIRACICABA]                      0.008162
-C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]             0.001551
-C(MESORREGIAO)[T.RIBEIRAO PRETO]                  0.007246
-C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]          -0.003082
-C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]        0.007112
-PROP_OUTRA_UF                                    -0.003500
-PROP_UTILITARIOS                                 -0.010662
-PROP_MOTOS                                        0.004864
-LOG_POP                                           0.001643
+Intercept                                        -0.042188
+C(MESORREGIAO)[T.ARARAQUARA]                      0.004813
+C(MESORREGIAO)[T.ASSIS]                           0.003141
+C(MESORREGIAO)[T.BAURU]                           0.003709
+C(MESORREGIAO)[T.CAMPINAS]                        0.003547
+C(MESORREGIAO)[T.ITAPETININGA]                   -0.001071
+C(MESORREGIAO)[T.LITORAL SUL PAULISTA]            0.004742
+C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]    0.004140
+C(MESORREGIAO)[T.MARILIA]                         0.003111
+C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]      0.002606
+C(MESORREGIAO)[T.PIRACICABA]                      0.004356
+C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]            -0.001149
+C(MESORREGIAO)[T.RIBEIRAO PRETO]                  0.003306
+C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]          -0.003165
+C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]        0.003518
+PROP_OUTRA_UF                                    -0.068366
+PROP_OUTRA_UF_NL1                                 2.332744
+PROP_OUTRA_UF_NL2                                -4.321093
+PROP_OUTRA_UF_ZERO                               -0.030723
+PROP_UTILITARIOS                                  0.056022
+PROP_UTILITARIOS_NL1                             -0.930009
+PROP_UTILITARIOS_NL2                              1.799629
+PROP_UTILITARIOS_ZERO                            -0.073080
+PROP_MOTOS                                        0.000491
+PROP_MOTOS_NL1                                    0.019040
+PROP_MOTOS_NL2                                   -0.081520
+PROP_MOTOS_ZERO                                  -0.176069
+LOG_POP                                           0.002465
 
-MODELO COMPARATIVO: POISSON (ligacao log, offset log(N))
-AIC = 818446.3983 | BIC = 818567.6377
-TRV Poisson x NB2 (H0: alpha = 0): LR = 756898.3336 | p = 0.0000e+00
+MODELO COMPARATIVO: POISSON (ligacao log, log(N) livre)
+AIC = 507810.3966 | BIC = 507998.9913
+TRV Poisson x NB2 (H0: alpha = 0): LR = 448606.6823 | p = 0.0000e+00
 
                  Generalized Linear Model Regression Results                  
 ==============================================================================
 Dep. Variable:           TOTAL_MULTAS   No. Observations:                 6220
-Model:                            GLM   Df Residuals:                     6202
-Model Family:                 Poisson   Df Model:                           17
+Model:                            GLM   Df Residuals:                     6192
+Model Family:                 Poisson   Df Model:                           27
 Link Function:                    Log   Scale:                          1.0000
-Method:                          IRLS   Log-Likelihood:            -4.0921e+05
-Date:                Thu, 19 Nov 2026   Deviance:                   7.8420e+05
-Time:                        16:23:38   Pearson chi2:                 8.10e+05
-No. Iterations:                     7   Pseudo R-squ. (CS):              1.000
+Method:                          IRLS   Log-Likelihood:            -2.5388e+05
+Date:                Sat, 21 Nov 2026   Deviance:                   4.7355e+05
+Time:                        19:10:23   Pearson chi2:                 5.75e+05
+No. Iterations:                     9   Pseudo R-squ. (CS):              1.000
 Covariance Type:            nonrobust                                         
 ==================================================================================================================
                                                      coef    std err          z      P>|z|      [0.025      0.975]
 ------------------------------------------------------------------------------------------------------------------
-Intercept                                         -4.7818      0.009   -546.397      0.000      -4.799      -4.765
-C(MESORREGIAO)[T.ARARAQUARA]                       0.2225      0.010     23.272      0.000       0.204       0.241
-C(MESORREGIAO)[T.ASSIS]                            0.4952      0.010     49.485      0.000       0.476       0.515
-C(MESORREGIAO)[T.BAURU]                            0.1236      0.009     13.760      0.000       0.106       0.141
-C(MESORREGIAO)[T.CAMPINAS]                        -0.0733      0.008     -8.793      0.000      -0.090      -0.057
-C(MESORREGIAO)[T.ITAPETININGA]                    -0.2838      0.011    -26.401      0.000      -0.305      -0.263
-C(MESORREGIAO)[T.LITORAL SUL PAULISTA]             0.1817      0.010     17.750      0.000       0.162       0.202
-C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]    -0.0832      0.009     -9.762      0.000      -0.100      -0.067
-C(MESORREGIAO)[T.MARILIA]                          0.2419      0.011     21.444      0.000       0.220       0.264
-C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]       0.7352      0.008     94.249      0.000       0.720       0.751
-C(MESORREGIAO)[T.PIRACICABA]                       0.3419      0.009     38.082      0.000       0.324       0.360
-C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]              0.1042      0.010     10.619      0.000       0.085       0.123
-C(MESORREGIAO)[T.RIBEIRAO PRETO]                   0.0326      0.009      3.798      0.000       0.016       0.049
-C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]           -0.2906      0.009    -31.460      0.000      -0.309      -0.272
-C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]        -0.0715      0.009     -8.038      0.000      -0.089      -0.054
-PROP_OUTRA_UF                                      1.4350      0.012    119.644      0.000       1.412       1.459
-PROP_UTILITARIOS                                   0.8864      0.010     88.640      0.000       0.867       0.906
-PROP_MOTOS                                        -2.8921      0.006   -493.406      0.000      -2.904      -2.881
+Intercept                                         -6.6808      0.016   -413.127      0.000      -6.712      -6.649
+C(MESORREGIAO)[T.ARARAQUARA]                       0.2517      0.010     25.877      0.000       0.233       0.271
+C(MESORREGIAO)[T.ASSIS]                            0.6152      0.010     60.976      0.000       0.595       0.635
+C(MESORREGIAO)[T.BAURU]                            0.2012      0.009     22.131      0.000       0.183       0.219
+C(MESORREGIAO)[T.CAMPINAS]                        -0.1809      0.009    -21.230      0.000      -0.198      -0.164
+C(MESORREGIAO)[T.ITAPETININGA]                    -0.0805      0.011     -7.418      0.000      -0.102      -0.059
+C(MESORREGIAO)[T.LITORAL SUL PAULISTA]             0.3922      0.010     37.706      0.000       0.372       0.413
+C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]    -0.0753      0.009     -8.623      0.000      -0.092      -0.058
+C(MESORREGIAO)[T.MARILIA]                          0.3417      0.011     30.191      0.000       0.319       0.364
+C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]      -0.0611      0.008     -7.451      0.000      -0.077      -0.045
+C(MESORREGIAO)[T.PIRACICABA]                       0.2430      0.009     26.684      0.000       0.225       0.261
+C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]              0.3338      0.010     33.665      0.000       0.314       0.353
+C(MESORREGIAO)[T.RIBEIRAO PRETO]                   0.0487      0.009      5.601      0.000       0.032       0.066
+C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]           -0.1293      0.009    -13.880      0.000      -0.148      -0.111
+C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]        -0.2104      0.009    -23.205      0.000      -0.228      -0.193
+PROP_OUTRA_UF                                     -8.5958      0.160    -53.589      0.000      -8.910      -8.281
+PROP_OUTRA_UF_NL1                                358.3691      4.947     72.442      0.000     348.673     368.065
+PROP_OUTRA_UF_NL2                               -612.2775      8.334    -73.468      0.000    -628.612    -595.943
+PROP_OUTRA_UF_ZERO                                -0.5006      0.006    -84.274      0.000      -0.512      -0.489
+PROP_UTILITARIOS                                  -2.6299      0.091    -29.015      0.000      -2.808      -2.452
+PROP_UTILITARIOS_NL1                             102.2455      1.157     88.362      0.000      99.978     104.513
+PROP_UTILITARIOS_NL2                            -220.8100      2.296    -96.182      0.000    -225.310    -216.310
+PROP_UTILITARIOS_ZERO                             -0.5251      0.011    -46.934      0.000      -0.547      -0.503
+PROP_MOTOS                                        -2.5841      0.029    -90.141      0.000      -2.640      -2.528
+PROP_MOTOS_NL1                                     1.8802      0.081     23.255      0.000       1.722       2.039
+PROP_MOTOS_NL2                                     1.9107      0.296      6.459      0.000       1.331       2.490
+PROP_MOTOS_ZERO                                   -1.1278      0.019    -58.338      0.000      -1.166      -1.090
+LOG_POP                                            1.1692      0.001   1755.834      0.000       1.168       1.170
 ==================================================================================================================
 
-MODELO COMPARATIVO: QUASE-POISSON (phi = Pearson chi2 / gl = 130.528315)
+MODELO COMPARATIVO: QUASE-POISSON (phi = Pearson chi2 / gl = 92.863609)
 
                  Generalized Linear Model Regression Results                  
 ==============================================================================
 Dep. Variable:           TOTAL_MULTAS   No. Observations:                 6220
-Model:                            GLM   Df Residuals:                     6202
-Model Family:                 Poisson   Df Model:                           17
-Link Function:                    Log   Scale:                          130.53
-Method:                          IRLS   Log-Likelihood:                -3135.0
-Date:                Thu, 19 Nov 2026   Deviance:                   7.8420e+05
-Time:                        16:23:38   Pearson chi2:                 8.10e+05
-No. Iterations:                     9   Pseudo R-squ. (CS):             0.7937
+Model:                            GLM   Df Residuals:                     6192
+Model Family:                 Poisson   Df Model:                           27
+Link Function:                    Log   Scale:                          92.864
+Method:                          IRLS   Log-Likelihood:                -2733.9
+Date:                Sat, 21 Nov 2026   Deviance:                   4.7355e+05
+Time:                        19:10:23   Pearson chi2:                 5.75e+05
+No. Iterations:                    10   Pseudo R-squ. (CS):              1.000
 Covariance Type:            nonrobust                                         
 ==================================================================================================================
                                                      coef    std err          z      P>|z|      [0.025      0.975]
 ------------------------------------------------------------------------------------------------------------------
-Intercept                                         -4.7818      0.100    -47.825      0.000      -4.978      -4.586
-C(MESORREGIAO)[T.ARARAQUARA]                       0.2225      0.109      2.037      0.042       0.008       0.437
-C(MESORREGIAO)[T.ASSIS]                            0.4952      0.114      4.331      0.000       0.271       0.719
-C(MESORREGIAO)[T.BAURU]                            0.1236      0.103      1.204      0.228      -0.078       0.325
-C(MESORREGIAO)[T.CAMPINAS]                        -0.0733      0.095     -0.770      0.442      -0.260       0.113
-C(MESORREGIAO)[T.ITAPETININGA]                    -0.2838      0.123     -2.311      0.021      -0.525      -0.043
-C(MESORREGIAO)[T.LITORAL SUL PAULISTA]             0.1817      0.117      1.554      0.120      -0.048       0.411
-C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]    -0.0832      0.097     -0.854      0.393      -0.274       0.108
-C(MESORREGIAO)[T.MARILIA]                          0.2419      0.129      1.877      0.061      -0.011       0.495
-C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]       0.7352      0.089      8.249      0.000       0.561       0.910
-C(MESORREGIAO)[T.PIRACICABA]                       0.3419      0.103      3.333      0.001       0.141       0.543
-C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]              0.1042      0.112      0.929      0.353      -0.115       0.324
-C(MESORREGIAO)[T.RIBEIRAO PRETO]                   0.0326      0.098      0.332      0.740      -0.160       0.225
-C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]           -0.2906      0.106     -2.754      0.006      -0.497      -0.084
-C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]        -0.0715      0.102     -0.704      0.482      -0.271       0.128
-PROP_OUTRA_UF                                      1.4350      0.137     10.472      0.000       1.166       1.704
-PROP_UTILITARIOS                                   0.8864      0.114      7.758      0.000       0.663       1.110
-PROP_MOTOS                                        -2.8921      0.067    -43.187      0.000      -3.023      -2.761
+Intercept                                         -6.6808      0.156    -42.871      0.000      -6.986      -6.375
+C(MESORREGIAO)[T.ARARAQUARA]                       0.2517      0.094      2.685      0.007       0.068       0.435
+C(MESORREGIAO)[T.ASSIS]                            0.6152      0.097      6.328      0.000       0.425       0.806
+C(MESORREGIAO)[T.BAURU]                            0.2012      0.088      2.297      0.022       0.029       0.373
+C(MESORREGIAO)[T.CAMPINAS]                        -0.1809      0.082     -2.203      0.028      -0.342      -0.020
+C(MESORREGIAO)[T.ITAPETININGA]                    -0.0805      0.105     -0.770      0.441      -0.285       0.124
+C(MESORREGIAO)[T.LITORAL SUL PAULISTA]             0.3922      0.100      3.913      0.000       0.196       0.589
+C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]    -0.0753      0.084     -0.895      0.371      -0.240       0.090
+C(MESORREGIAO)[T.MARILIA]                          0.3417      0.109      3.133      0.002       0.128       0.555
+C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]      -0.0611      0.079     -0.773      0.439      -0.216       0.094
+C(MESORREGIAO)[T.PIRACICABA]                       0.2430      0.088      2.769      0.006       0.071       0.415
+C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]              0.3338      0.096      3.493      0.000       0.147       0.521
+C(MESORREGIAO)[T.RIBEIRAO PRETO]                   0.0487      0.084      0.581      0.561      -0.115       0.213
+C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]           -0.1293      0.090     -1.440      0.150      -0.305       0.047
+C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]        -0.2104      0.087     -2.408      0.016      -0.382      -0.039
+PROP_OUTRA_UF                                     -8.5958      1.546     -5.561      0.000     -11.625      -5.566
+PROP_OUTRA_UF_NL1                                358.3691     47.672      7.517      0.000     264.934     451.804
+PROP_OUTRA_UF_NL2                               -612.2775     80.310     -7.624      0.000    -769.683    -454.873
+PROP_OUTRA_UF_ZERO                                -0.5006      0.057     -8.745      0.000      -0.613      -0.388
+PROP_UTILITARIOS                                  -2.6299      0.873     -3.011      0.003      -4.342      -0.918
+PROP_UTILITARIOS_NL1                             102.2455     11.151      9.169      0.000      80.391     124.100
+PROP_UTILITARIOS_NL2                            -220.8100     22.123     -9.981      0.000    -264.171    -177.449
+PROP_UTILITARIOS_ZERO                             -0.5251      0.108     -4.870      0.000      -0.736      -0.314
+PROP_MOTOS                                        -2.5841      0.276     -9.354      0.000      -3.126      -2.043
+PROP_MOTOS_NL1                                     1.8802      0.779      2.413      0.016       0.353       3.407
+PROP_MOTOS_NL2                                     1.9107      2.851      0.670      0.503      -3.677       7.498
+PROP_MOTOS_ZERO                                   -1.1278      0.186     -6.054      0.000      -1.493      -0.763
+LOG_POP                                            1.1692      0.006    182.205      0.000       1.157       1.182
 ==================================================================================================================
 
-SAZONALIDADE (NB2, ligacao log, offset log(N))
-Sem sazonalidade: k = 19 | alpha = 0.578511 | llf = -30756.0323 | AIC = 61550.0647 | BIC = 61678.0397
-Harmônicos: k = 21 | alpha = 0.574092 | llf = -30731.6018 | AIC = 61505.2036 | BIC = 61646.6496
-Efeitos fixos de mês: k = 28 | alpha = 0.570337 | llf = -30710.4161 | AIC = 61476.8322 | BIC = 61665.4269
-Harmônicos x sem sazonalidade: TRV = 48.8611 (2 gl, p = 2.4544e-11) | Wald agrupado = 47.7080 (2 gl, p = 4.3686e-11)
-Efeitos fixos de mês x sem sazonalidade: TRV = 91.2325 (9 gl, p = 9.2097e-16) | Wald agrupado = 141.4766 (9 gl, p = 5.1121e-26)
-Harmonicos x efeitos fixos de mes: TRV = 42.3713 (7 gl, p = 4.4102e-07)
-Ciclo harmonico: amplitude = 0.095776 | pico no mes 11.45 (nov) | razao pico/vale = 1.2111
+SAZONALIDADE (NB2, ligacao log, log(N) livre)
+Sem sazonalidade: k = 29 | alpha = 0.406153 | llf = -29573.8571 | AIC = 59205.7143 | BIC = 59401.0445
+Harmônicos: k = 31 | alpha = 0.401433 | llf = -29540.1273 | AIC = 59142.2545 | BIC = 59351.0558
+Efeitos fixos de mês: k = 38 | alpha = 0.399053 | llf = -29522.8452 | AIC = 59121.6903 | BIC = 59377.6403
+Harmônicos x sem sazonalidade: TRV = 67.4598 (2 gl, p = 2.2454e-15) | Wald agrupado = 57.4560 (2 gl, p = 3.3388e-13)
+Efeitos fixos de mês x sem sazonalidade: TRV = 102.0239 (9 gl, p = 6.1266e-18) | Wald agrupado = 104.2871 (9 gl, p = 2.1304e-18)
+Harmonicos x efeitos fixos de mes: TRV = 34.5642 (7 gl, p = 1.3504e-05)
+Ciclo harmonico: amplitude = 0.092907 | pico no mes 0.09 (dez) | razao pico/vale = 1.2042
 
 HARMONICOS (erros padrao agrupados por municipio)
 
                  Generalized Linear Model Regression Results                  
 ==============================================================================
 Dep. Variable:           TOTAL_MULTAS   No. Observations:                 6220
-Model:                            GLM   Df Residuals:                     6200
-Model Family:        NegativeBinomial   Df Model:                           19
+Model:                            GLM   Df Residuals:                     6190
+Model Family:        NegativeBinomial   Df Model:                           29
 Link Function:                    Log   Scale:                          1.0000
-Method:                          IRLS   Log-Likelihood:                -30732.
-Date:                Thu, 19 Nov 2026   Deviance:                       6740.3
-Time:                        16:23:38   Pearson chi2:                 7.65e+03
-No. Iterations:                    14   Pseudo R-squ. (CS):            0.08891
+Method:                          IRLS   Log-Likelihood:                -29540.
+Date:                Sat, 21 Nov 2026   Deviance:                       6498.6
+Time:                        19:10:23   Pearson chi2:                 8.79e+03
+No. Iterations:                    40   Pseudo R-squ. (CS):              1.000
 Covariance Type:              cluster                                         
 ==================================================================================================================
                                                      coef    std err          z      P>|z|      [0.025      0.975]
 ------------------------------------------------------------------------------------------------------------------
-Intercept                                         -6.0059      0.109    -55.330      0.000      -6.219      -5.793
-C(MESORREGIAO)[T.ARARAQUARA]                       0.6763      0.145      4.649      0.000       0.391       0.961
-C(MESORREGIAO)[T.ASSIS]                            0.6499      0.157      4.135      0.000       0.342       0.958
-C(MESORREGIAO)[T.BAURU]                            0.3175      0.119      2.670      0.008       0.084       0.551
-C(MESORREGIAO)[T.CAMPINAS]                         0.4286      0.133      3.212      0.001       0.167       0.690
-C(MESORREGIAO)[T.ITAPETININGA]                     0.0588      0.166      0.354      0.724      -0.267       0.385
-C(MESORREGIAO)[T.LITORAL SUL PAULISTA]             0.5486      0.156      3.514      0.000       0.243       0.855
-C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]     0.0186      0.173      0.107      0.915      -0.321       0.358
-C(MESORREGIAO)[T.MARILIA]                          0.5254      0.129      4.058      0.000       0.272       0.779
-C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]       0.0777      0.150      0.518      0.605      -0.217       0.372
-C(MESORREGIAO)[T.PIRACICABA]                       0.5817      0.180      3.231      0.001       0.229       0.935
-C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]              0.3571      0.123      2.903      0.004       0.116       0.598
-C(MESORREGIAO)[T.RIBEIRAO PRETO]                   0.2275      0.131      1.731      0.084      -0.030       0.485
-C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]            0.1307      0.108      1.212      0.226      -0.081       0.342
-C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]         0.0964      0.132      0.728      0.467      -0.163       0.356
-PROP_OUTRA_UF                                      0.4864      0.237      2.056      0.040       0.023       0.950
-PROP_UTILITARIOS                                   0.2921      0.146      2.006      0.045       0.007       0.577
-PROP_MOTOS                                        -0.1792      0.098     -1.834      0.067      -0.371       0.012
-SEN_MES                                           -0.0274      0.015     -1.834      0.067      -0.057       0.002
-COS_MES                                            0.0918      0.014      6.635      0.000       0.065       0.119
+Intercept                                         -3.2559      0.536     -6.077      0.000      -4.306      -2.206
+C(MESORREGIAO)[T.ARARAQUARA]                       0.4029      0.108      3.735      0.000       0.191       0.614
+C(MESORREGIAO)[T.ASSIS]                            0.3900      0.100      3.917      0.000       0.195       0.585
+C(MESORREGIAO)[T.BAURU]                            0.1835      0.093      1.982      0.048       0.002       0.365
+C(MESORREGIAO)[T.CAMPINAS]                         0.1916      0.110      1.737      0.082      -0.025       0.408
+C(MESORREGIAO)[T.ITAPETININGA]                    -0.0592      0.115     -0.515      0.607      -0.285       0.166
+C(MESORREGIAO)[T.LITORAL SUL PAULISTA]             0.2145      0.139      1.545      0.122      -0.058       0.486
+C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]    -0.0962      0.142     -0.680      0.497      -0.374       0.181
+C(MESORREGIAO)[T.MARILIA]                          0.4612      0.142      3.248      0.001       0.183       0.740
+C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]       0.2008      0.127      1.582      0.114      -0.048       0.450
+C(MESORREGIAO)[T.PIRACICABA]                       0.3086      0.120      2.567      0.010       0.073       0.544
+C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]              0.1881      0.092      2.053      0.040       0.009       0.368
+C(MESORREGIAO)[T.RIBEIRAO PRETO]                   0.0215      0.099      0.218      0.828      -0.172       0.215
+C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]            0.0878      0.080      1.099      0.272      -0.069       0.244
+C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]        -0.0054      0.103     -0.053      0.958      -0.206       0.196
+PROP_OUTRA_UF                                      3.2990      2.380      1.386      0.166      -1.366       7.964
+PROP_OUTRA_UF_NL1                               -184.5158     70.670     -2.611      0.009    -323.027     -46.004
+PROP_OUTRA_UF_NL2                                316.7786    119.022      2.662      0.008      83.500     550.057
+PROP_OUTRA_UF_ZERO                                -0.6042      0.098     -6.137      0.000      -0.797      -0.411
+PROP_UTILITARIOS                                   1.7430      0.823      2.117      0.034       0.129       3.357
+PROP_UTILITARIOS_NL1                             -16.9816     13.335     -1.273      0.203     -43.118       9.154
+PROP_UTILITARIOS_NL2                              29.1010     26.669      1.091      0.275     -23.170      81.372
+PROP_UTILITARIOS_ZERO                             -0.5649      0.065     -8.737      0.000      -0.692      -0.438
+PROP_MOTOS                                        -0.7947      0.316     -2.515      0.012      -1.414      -0.175
+PROP_MOTOS_NL1                                     0.3900      0.793      0.492      0.623      -1.164       1.944
+PROP_MOTOS_NL2                                     0.7310      2.910      0.251      0.802      -4.973       6.435
+PROP_MOTOS_ZERO                                   -0.9647      0.086    -11.266      0.000      -1.133      -0.797
+LOG_POP                                            0.7850      0.056     13.918      0.000       0.674       0.896
+SEN_MES                                            0.0041      0.012      0.341      0.733      -0.020       0.028
+COS_MES                                            0.0928      0.012      7.579      0.000       0.069       0.117
 ==================================================================================================================
 
 EFEITOS FIXOS DE MES (referencia: mes 11; erros padrao agrupados por municipio)
@@ -221,109 +281,455 @@ EFEITOS FIXOS DE MES (referencia: mes 11; erros padrao agrupados por municipio)
                  Generalized Linear Model Regression Results                  
 ==============================================================================
 Dep. Variable:           TOTAL_MULTAS   No. Observations:                 6220
-Model:                            GLM   Df Residuals:                     6193
-Model Family:        NegativeBinomial   Df Model:                           26
+Model:                            GLM   Df Residuals:                     6183
+Model Family:        NegativeBinomial   Df Model:                           36
 Link Function:                    Log   Scale:                          1.0000
-Method:                          IRLS   Log-Likelihood:                -30710.
-Date:                Thu, 19 Nov 2026   Deviance:                       6738.3
-Time:                        16:23:38   Pearson chi2:                 7.60e+03
-No. Iterations:                    14   Pseudo R-squ. (CS):            0.09565
+Method:                          IRLS   Log-Likelihood:                -29523.
+Date:                Sat, 21 Nov 2026   Deviance:                       6498.6
+Time:                        19:10:23   Pearson chi2:                 8.77e+03
+No. Iterations:                    40   Pseudo R-squ. (CS):              1.000
 Covariance Type:              cluster                                         
 ==================================================================================================================
                                                      coef    std err          z      P>|z|      [0.025      0.975]
 ------------------------------------------------------------------------------------------------------------------
-Intercept                                         -6.0275      0.111    -54.382      0.000      -6.245      -5.810
-C(MESORREGIAO)[T.ARARAQUARA]                       0.6753      0.146      4.631      0.000       0.389       0.961
-C(MESORREGIAO)[T.ASSIS]                            0.6450      0.158      4.092      0.000       0.336       0.954
-C(MESORREGIAO)[T.BAURU]                            0.3166      0.119      2.650      0.008       0.082       0.551
-C(MESORREGIAO)[T.CAMPINAS]                         0.4277      0.134      3.191      0.001       0.165       0.690
-C(MESORREGIAO)[T.ITAPETININGA]                     0.0586      0.167      0.352      0.725      -0.268       0.385
-C(MESORREGIAO)[T.LITORAL SUL PAULISTA]             0.5440      0.157      3.460      0.001       0.236       0.852
-C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]     0.0192      0.173      0.111      0.911      -0.320       0.358
-C(MESORREGIAO)[T.MARILIA]                          0.5199      0.130      3.999      0.000       0.265       0.775
-C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]       0.0781      0.151      0.518      0.605      -0.218       0.374
-C(MESORREGIAO)[T.PIRACICABA]                       0.5794      0.180      3.227      0.001       0.227       0.931
-C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]              0.3548      0.124      2.871      0.004       0.113       0.597
-C(MESORREGIAO)[T.RIBEIRAO PRETO]                   0.2225      0.132      1.691      0.091      -0.035       0.480
-C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]            0.1284      0.108      1.184      0.236      -0.084       0.341
-C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]         0.0959      0.133      0.722      0.470      -0.164       0.356
-C(MES_NUM, Treatment(reference=11))[T.1]           0.0997      0.031      3.226      0.001       0.039       0.160
-C(MES_NUM, Treatment(reference=11))[T.2]           0.0262      0.034      0.764      0.445      -0.041       0.094
-C(MES_NUM, Treatment(reference=11))[T.3]          -0.0266      0.033     -0.802      0.422      -0.092       0.038
-C(MES_NUM, Treatment(reference=11))[T.4]           0.0005      0.034      0.016      0.987      -0.067       0.068
-C(MES_NUM, Treatment(reference=11))[T.5]          -0.0325      0.035     -0.929      0.353      -0.101       0.036
-C(MES_NUM, Treatment(reference=11))[T.6]          -0.1198      0.034     -3.528      0.000      -0.186      -0.053
-C(MES_NUM, Treatment(reference=11))[T.7]          -0.0472      0.036     -1.320      0.187      -0.117       0.023
-C(MES_NUM, Treatment(reference=11))[T.8]           0.0738      0.035      2.105      0.035       0.005       0.143
-C(MES_NUM, Treatment(reference=11))[T.12]          0.2419      0.028      8.529      0.000       0.186       0.298
-PROP_OUTRA_UF                                      0.4809      0.236      2.036      0.042       0.018       0.944
-PROP_UTILITARIOS                                   0.2900      0.146      1.991      0.046       0.005       0.576
-PROP_MOTOS                                        -0.2006      0.098     -2.046      0.041      -0.393      -0.008
+Intercept                                         -3.2785      0.533     -6.147      0.000      -4.324      -2.233
+C(MESORREGIAO)[T.ARARAQUARA]                       0.4017      0.108      3.706      0.000       0.189       0.614
+C(MESORREGIAO)[T.ASSIS]                            0.3876      0.100      3.861      0.000       0.191       0.584
+C(MESORREGIAO)[T.BAURU]                            0.1809      0.093      1.941      0.052      -0.002       0.364
+C(MESORREGIAO)[T.CAMPINAS]                         0.1900      0.111      1.713      0.087      -0.027       0.407
+C(MESORREGIAO)[T.ITAPETININGA]                    -0.0607      0.115     -0.526      0.599      -0.287       0.165
+C(MESORREGIAO)[T.LITORAL SUL PAULISTA]             0.2101      0.140      1.505      0.132      -0.063       0.484
+C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]    -0.0973      0.142     -0.686      0.493      -0.375       0.181
+C(MESORREGIAO)[T.MARILIA]                          0.4590      0.142      3.227      0.001       0.180       0.738
+C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]       0.1968      0.128      1.543      0.123      -0.053       0.447
+C(MESORREGIAO)[T.PIRACICABA]                       0.3050      0.120      2.538      0.011       0.069       0.541
+C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]              0.1869      0.092      2.024      0.043       0.006       0.368
+C(MESORREGIAO)[T.RIBEIRAO PRETO]                   0.0172      0.099      0.174      0.862      -0.177       0.211
+C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]            0.0856      0.081      1.063      0.288      -0.072       0.244
+C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]        -0.0052      0.103     -0.051      0.960      -0.208       0.197
+C(MES_NUM, Treatment(reference=11))[T.1]           0.0833      0.030      2.798      0.005       0.025       0.142
+C(MES_NUM, Treatment(reference=11))[T.2]           0.0142      0.030      0.470      0.638      -0.045       0.073
+C(MES_NUM, Treatment(reference=11))[T.3]          -0.0246      0.029     -0.835      0.404      -0.082       0.033
+C(MES_NUM, Treatment(reference=11))[T.4]           0.0048      0.031      0.157      0.875      -0.056       0.065
+C(MES_NUM, Treatment(reference=11))[T.5]          -0.0486      0.031     -1.567      0.117      -0.109       0.012
+C(MES_NUM, Treatment(reference=11))[T.6]          -0.1284      0.032     -4.074      0.000      -0.190      -0.067
+C(MES_NUM, Treatment(reference=11))[T.7]          -0.0918      0.034     -2.711      0.007      -0.158      -0.025
+C(MES_NUM, Treatment(reference=11))[T.8]          -0.0137      0.030     -0.450      0.652      -0.073       0.046
+C(MES_NUM, Treatment(reference=11))[T.12]          0.1970      0.028      6.918      0.000       0.141       0.253
+PROP_OUTRA_UF                                      3.2882      2.360      1.393      0.164      -1.338       7.914
+PROP_OUTRA_UF_NL1                               -184.4131     70.290     -2.624      0.009    -322.179     -46.647
+PROP_OUTRA_UF_NL2                                316.7070    118.433      2.674      0.007      84.582     548.832
+PROP_OUTRA_UF_ZERO                                -0.5981      0.098     -6.089      0.000      -0.791      -0.406
+PROP_UTILITARIOS                                   1.7994      0.824      2.184      0.029       0.184       3.414
+PROP_UTILITARIOS_NL1                             -17.4466     13.324     -1.309      0.190     -43.562       8.669
+PROP_UTILITARIOS_NL2                              29.9275     26.646      1.123      0.261     -22.297      82.152
+PROP_UTILITARIOS_ZERO                             -0.5567      0.064     -8.639      0.000      -0.683      -0.430
+PROP_MOTOS                                        -0.7882      0.316     -2.494      0.013      -1.408      -0.169
+PROP_MOTOS_NL1                                     0.2965      0.795      0.373      0.709      -1.262       1.855
+PROP_MOTOS_NL2                                     1.0644      2.922      0.364      0.716      -4.663       6.792
+PROP_MOTOS_ZERO                                   -0.9679      0.085    -11.359      0.000      -1.135      -0.801
+LOG_POP                                            0.7866      0.056     13.960      0.000       0.676       0.897
 ==================================================================================================================
 
 SENSIBILIDADE 1: SEM A CAPITAL (estimativa e EP agrupado)
 
-                                                Poisson completo Poisson sem a capital      NB2 completo NB2 sem a capital
-Intercept                                       -4.7818 (0.2449)      -5.9286 (0.1847)  -6.0145 (0.1092)  -6.0288 (0.1085)
-PROP_OUTRA_UF                                    1.4350 (0.2829)       0.6207 (0.2301)   0.4760 (0.2387)   0.4581 (0.2386)
-PROP_UTILITARIOS                                 0.8864 (0.2463)       0.3007 (0.2106)   0.2594 (0.1458)   0.2465 (0.1449)
-PROP_MOTOS                                      -2.8921 (0.3688)      -0.3513 (0.1500)  -0.1620 (0.0977)  -0.1290 (0.0946)
-C(MESORREGIAO)[T.ARARAQUARA]                     0.2225 (0.2356)       0.4251 (0.1906)   0.6770 (0.1455)   0.6809 (0.1456)
-C(MESORREGIAO)[T.ASSIS]                          0.4952 (0.2491)       0.6260 (0.1778)   0.6470 (0.1588)   0.6509 (0.1594)
-C(MESORREGIAO)[T.BAURU]                          0.1236 (0.2051)       0.2808 (0.1696)   0.3116 (0.1190)   0.3136 (0.1190)
-C(MESORREGIAO)[T.CAMPINAS]                      -0.0733 (0.2591)       0.0649 (0.2222)   0.4271 (0.1338)   0.4291 (0.1338)
-C(MESORREGIAO)[T.ITAPETININGA]                  -0.2838 (0.2356)      -0.1413 (0.1936)   0.0641 (0.1683)   0.0660 (0.1683)
-C(MESORREGIAO)[T.LITORAL SUL PAULISTA]           0.1817 (0.2473)       0.5589 (0.2356)   0.5518 (0.1565)   0.5566 (0.1564)
-C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]  -0.0832 (0.2515)       0.0831 (0.2122)   0.0209 (0.1737)   0.0217 (0.1737)
-C(MESORREGIAO)[T.MARILIA]                        0.2419 (0.2614)       0.3406 (0.1935)   0.5249 (0.1306)   0.5304 (0.1315)
-C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]     0.7352 (0.2321)      -0.0401 (0.1735)   0.0790 (0.1508)  -0.0177 (0.1268)
-C(MESORREGIAO)[T.PIRACICABA]                     0.3419 (0.2317)       0.3400 (0.2133)   0.5819 (0.1812)   0.5864 (0.1821)
-C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]            0.1042 (0.2468)       0.2821 (0.2494)   0.3532 (0.1234)   0.3557 (0.1231)
-C(MESORREGIAO)[T.RIBEIRAO PRETO]                 0.0326 (0.2224)       0.1752 (0.1715)   0.2256 (0.1320)   0.2298 (0.1320)
-C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]         -0.2906 (0.2298)      -0.0473 (0.2249)   0.1298 (0.1082)   0.1327 (0.1080)
-C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]      -0.0715 (0.2277)      -0.0912 (0.1838)   0.0958 (0.1330)   0.0959 (0.1330)
+                                                    Poisson completo Poisson sem a capital         NB2 completo    NB2 sem a capital
+Intercept                                           -6.6808 (0.4315)      -3.8302 (0.3591)     -3.2222 (0.5393)     -2.2837 (0.2547)
+LOG_POP                                              1.1692 (0.0277)       0.7817 (0.0315)      0.7838 (0.0569)      0.6801 (0.0216)
+PROP_OUTRA_UF                                       -8.5958 (7.9513)       7.2559 (2.4625)      3.0703 (2.3687)      1.4996 (2.1598)
+PROP_OUTRA_UF_NL1                                358.3691 (219.1463)   -324.4616 (89.1206)  -178.0881 (70.3810)  -171.2329 (70.6277)
+PROP_OUTRA_UF_NL2                               -612.2775 (363.0892)   554.9489 (151.7875)  306.0916 (118.5506)  299.3556 (119.3919)
+PROP_OUTRA_UF_ZERO                                  -0.5006 (0.2098)      -0.5476 (0.0723)     -0.6058 (0.0994)     -0.7482 (0.0649)
+PROP_UTILITARIOS                                    -2.6299 (1.5969)       5.2769 (1.0833)      1.5432 (0.8226)      2.3691 (0.7192)
+PROP_UTILITARIOS_NL1                              102.2455 (23.4594)    -66.0131 (14.3496)   -15.9290 (13.3584)    -34.9446 (9.5192)
+PROP_UTILITARIOS_NL2                             -220.8100 (48.2474)    124.2511 (28.7504)    27.3427 (26.7125)    65.9657 (18.7058)
+PROP_UTILITARIOS_ZERO                               -0.5251 (0.1384)      -0.4769 (0.0831)     -0.5919 (0.0637)     -0.6326 (0.0595)
+PROP_MOTOS                                          -2.5841 (0.7502)      -0.0030 (0.5179)     -0.8065 (0.3213)     -0.4842 (0.2800)
+PROP_MOTOS_NL1                                       1.8802 (2.1428)      -1.3204 (1.4080)      0.4920 (0.8030)      0.6356 (0.8202)
+PROP_MOTOS_NL2                                       1.9107 (7.2770)       6.5354 (4.8245)      0.3660 (2.9407)     -1.5045 (2.8546)
+PROP_MOTOS_ZERO                                     -1.1278 (0.2130)      -0.7006 (0.1545)     -0.9598 (0.0869)     -0.8953 (0.0810)
+C(MESORREGIAO)[T.ARARAQUARA]                         0.2517 (0.2593)       0.3241 (0.1455)      0.4053 (0.1079)      0.4268 (0.0967)
+C(MESORREGIAO)[T.ASSIS]                              0.6152 (0.2212)       0.4534 (0.1493)      0.3861 (0.1002)      0.4022 (0.0959)
+C(MESORREGIAO)[T.BAURU]                              0.2012 (0.2094)       0.2141 (0.1449)      0.1787 (0.0925)      0.2025 (0.0845)
+C(MESORREGIAO)[T.CAMPINAS]                          -0.1809 (0.2816)       0.0961 (0.1633)      0.1920 (0.1108)      0.2663 (0.0972)
+C(MESORREGIAO)[T.ITAPETININGA]                      -0.0805 (0.2264)      -0.1132 (0.1517)     -0.0563 (0.1162)     -0.0339 (0.1036)
+C(MESORREGIAO)[T.LITORAL SUL PAULISTA]               0.3922 (0.2519)       0.3475 (0.2021)      0.2207 (0.1401)      0.2974 (0.1334)
+C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]      -0.0753 (0.2356)       0.1377 (0.1996)     -0.0924 (0.1420)      0.0030 (0.1256)
+C(MESORREGIAO)[T.MARILIA]                            0.3417 (0.2901)       0.2739 (0.1427)      0.4602 (0.1442)      0.4617 (0.1445)
+C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]        -0.0611 (0.2233)       0.0738 (0.1522)      0.2096 (0.1279)      0.1552 (0.1125)
+C(MESORREGIAO)[T.PIRACICABA]                         0.2430 (0.2579)       0.3225 (0.1748)      0.3122 (0.1213)      0.3608 (0.1151)
+C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]                0.3338 (0.2989)       0.1469 (0.1965)      0.1847 (0.0917)      0.1792 (0.0843)
+C(MESORREGIAO)[T.RIBEIRAO PRETO]                     0.0487 (0.2151)       0.1845 (0.1478)      0.0227 (0.0991)      0.0720 (0.0898)
+C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]             -0.1293 (0.3353)      -0.0640 (0.1666)      0.0894 (0.0801)      0.0834 (0.0732)
+C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]          -0.2104 (0.2298)      -0.0245 (0.1605)     -0.0042 (0.1029)      0.0578 (0.0909)
 
 SENSIBILIDADE 2: BN TRUNCADA EM ZERO (TruncatedLFNegativeBinomialP, p = 2)
                     TruncatedLFNegativeBinomialP Regression Results                     
 ========================================================================================
 Dep. Variable:                     TOTAL_MULTAS   No. Observations:                 6220
-Model:             TruncatedLFNegativeBinomialP   Df Residuals:                     6201
-Method:                                     MLE   Df Model:                           17
-Date:                          Thu, 19 Nov 2026   Pseudo R-squ.:                0.007860
-Time:                                  16:23:39   Log-Likelihood:                -30675.
-converged:                                 True   LL-Null:                       -30918.
-Covariance Type:                        cluster   LLR p-value:                 1.661e-92
+Model:             TruncatedLFNegativeBinomialP   Df Residuals:                     6191
+Method:                                     MLE   Df Model:                           27
+Date:                          Sat, 21 Nov 2026   Pseudo R-squ.:                  0.1908
+Time:                                  19:10:24   Log-Likelihood:                -29467.
+converged:                                 True   LL-Null:                       -36417.
+Covariance Type:                        cluster   LLR p-value:                     0.000
 ==================================================================================================================
                                                      coef    std err          z      P>|z|      [0.025      0.975]
 ------------------------------------------------------------------------------------------------------------------
-Intercept                                         -6.0559      0.113    -53.405      0.000      -6.278      -5.834
-C(MESORREGIAO)[T.ARARAQUARA]                       0.7033      0.148      4.744      0.000       0.413       0.994
-C(MESORREGIAO)[T.ASSIS]                            0.6654      0.163      4.083      0.000       0.346       0.985
-C(MESORREGIAO)[T.BAURU]                            0.3296      0.122      2.698      0.007       0.090       0.569
-C(MESORREGIAO)[T.CAMPINAS]                         0.4546      0.136      3.342      0.001       0.188       0.721
-C(MESORREGIAO)[T.ITAPETININGA]                     0.0781      0.172      0.455      0.649      -0.259       0.415
-C(MESORREGIAO)[T.LITORAL SUL PAULISTA]             0.5801      0.159      3.651      0.000       0.269       0.892
-C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]     0.0476      0.176      0.270      0.787      -0.297       0.392
-C(MESORREGIAO)[T.MARILIA]                          0.5395      0.134      4.025      0.000       0.277       0.802
-C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]       0.1078      0.153      0.705      0.481      -0.192       0.408
-C(MESORREGIAO)[T.PIRACICABA]                       0.6079      0.184      3.296      0.001       0.246       0.969
-C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]              0.3657      0.127      2.875      0.004       0.116       0.615
-C(MESORREGIAO)[T.RIBEIRAO PRETO]                   0.2472      0.135      1.830      0.067      -0.018       0.512
-C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]            0.1300      0.112      1.161      0.246      -0.089       0.349
-C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]         0.1136      0.136      0.834      0.404      -0.153       0.381
-PROP_OUTRA_UF                                      0.4865      0.248      1.963      0.050       0.001       0.972
-PROP_UTILITARIOS                                   0.2708      0.156      1.737      0.082      -0.035       0.576
-PROP_MOTOS                                        -0.1400      0.102     -1.379      0.168      -0.339       0.059
-alpha                                              0.6131      0.028     22.075      0.000       0.559       0.667
+Intercept                                         -3.2685      0.536     -6.098      0.000      -4.319      -2.218
+C(MESORREGIAO)[T.ARARAQUARA]                       0.4153      0.109      3.799      0.000       0.201       0.630
+C(MESORREGIAO)[T.ASSIS]                            0.3931      0.102      3.864      0.000       0.194       0.592
+C(MESORREGIAO)[T.BAURU]                            0.1874      0.094      1.995      0.046       0.003       0.372
+C(MESORREGIAO)[T.CAMPINAS]                         0.1979      0.112      1.774      0.076      -0.021       0.417
+C(MESORREGIAO)[T.ITAPETININGA]                    -0.0511      0.118     -0.432      0.666      -0.283       0.181
+C(MESORREGIAO)[T.LITORAL SUL PAULISTA]             0.2278      0.141      1.619      0.105      -0.048       0.504
+C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]    -0.0846      0.142     -0.594      0.552      -0.364       0.194
+C(MESORREGIAO)[T.MARILIA]                          0.4799      0.148      3.247      0.001       0.190       0.770
+C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]       0.2087      0.129      1.623      0.105      -0.043       0.461
+C(MESORREGIAO)[T.PIRACICABA]                       0.3236      0.122      2.642      0.008       0.084       0.564
+C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]              0.1897      0.093      2.029      0.042       0.006       0.373
+C(MESORREGIAO)[T.RIBEIRAO PRETO]                   0.0312      0.100      0.310      0.756      -0.166       0.228
+C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]            0.0885      0.082      1.080      0.280      -0.072       0.249
+C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]         0.0003      0.104      0.002      0.998      -0.204       0.205
+PROP_OUTRA_UF                                      3.1825      2.379      1.338      0.181      -1.480       7.845
+PROP_OUTRA_UF_NL1                               -178.2373     70.801     -2.517      0.012    -317.005     -39.470
+PROP_OUTRA_UF_NL2                                305.9951    119.325      2.564      0.010      72.122     539.868
+PROP_OUTRA_UF_ZERO                                -0.6030      0.099     -6.100      0.000      -0.797      -0.409
+PROP_UTILITARIOS                                   1.6166      0.841      1.922      0.055      -0.032       3.265
+PROP_UTILITARIOS_NL1                             -16.0232     13.656     -1.173      0.241     -42.788      10.741
+PROP_UTILITARIOS_NL2                              27.2187     27.351      0.995      0.320     -26.388      80.825
+PROP_UTILITARIOS_ZERO                             -0.6210      0.063     -9.790      0.000      -0.745      -0.497
+PROP_MOTOS                                        -0.8284      0.329     -2.520      0.012      -1.473      -0.184
+PROP_MOTOS_NL1                                     0.6269      0.861      0.728      0.467      -1.061       2.315
+PROP_MOTOS_NL2                                    -0.1441      3.170     -0.045      0.964      -6.357       6.069
+PROP_MOTOS_ZERO                                   -1.0511      0.091    -11.597      0.000      -1.229      -0.873
+LOG_POP                                            0.7866      0.056     13.946      0.000       0.676       0.897
+alpha                                              0.4233      0.028     14.948      0.000       0.368       0.479
 ==================================================================================================================
 
 TESTES DE ESPECIFICACAO
-Offset: beta_logN = 0.966000 (EP agrup. 0.031395) | Wald H0 beta = 1: 1.1728 (p = 2.7882e-01) | TRV: 15.0513 (p = 1.0463e-04)
-Pregibon: gama(eta^2) = -0.251883 (EP agrup. 0.632841) | Wald: 0.1584 (p = 6.9062e-01)
+Offset: beta_logN = 0.783784 (EP agrup. 0.056868) | Wald H0 beta = 1: 14.4556 (p = 1.4350e-04) | TRV: 616.8829 (p = 3.5621e-136)
+Pregibon: gama(eta^2) = 0.075283 (EP agrup. 0.013757) | Wald: 29.9465 (p = 4.4414e-08)
 
 SELECAO DE COVARIAVEIS (retirada de cada termo)
-           termo  gl      trv  p_trv    wald  p_wald     dAIC     dBIC
-   PROP_OUTRA_UF   1  15.0692 0.0001  3.9774  0.0461  13.0692   6.3337
-PROP_UTILITARIOS   1   7.1798 0.0074  3.1655  0.0752   5.1798  -1.5557
-      PROP_MOTOS   1   9.2065 0.0024  2.7522  0.0971   7.2065   0.4710
-  C(MESORREGIAO)  14 416.3229 0.0000 72.7726  0.0000 388.3229 294.0255
+           termo  gl      trv  p_trv     wald  p_wald     dAIC     dBIC
+   PROP_OUTRA_UF   4 735.4411 0.0000 194.4508  0.0000 727.4411 700.4990
+PROP_UTILITARIOS   4 549.2051 0.0000 327.2812  0.0000 541.2051 514.2630
+      PROP_MOTOS   4 368.3078 0.0000 282.1134  0.0000 360.3078 333.3657
+  C(MESORREGIAO)  14 273.5060 0.0000  55.7196  0.0000 245.5060 151.2087
+
+
+EXPOSICAO: ELASTICIDADE EM RELACAO A POPULACAO (log N livre, sem offset)
+Linear: n = 6220 | beta_logN = 0.9660 (EP agrup. 0.0314) | Wald H0 beta = 1: p = 2.788e-01 | dAIC = 13.05 | dBIC = 6.32
+Linear + I(zero): n = 6220 | beta_logN = 0.7846 (EP agrup. 0.0536) | Wald H0 beta = 1: p = 5.832e-05 | dAIC = 641.42 | dBIC = 634.68
+Splines: n = 6220 | beta_logN = 0.8120 (EP agrup. 0.0515) | Wald H0 beta = 1: p = 2.617e-04 | dAIC = 435.10 | dBIC = 428.37
+Splines + I(zero): n = 6220 | beta_logN = 0.7838 (EP agrup. 0.0569) | Wald H0 beta = 1: p = 1.435e-04 | dAIC = 614.88 | dBIC = 608.15
+Splines + I(zero), população >= 20 mil hab.: n = 2514 | beta_logN = 0.9037 (EP agrup. 0.0763) | Wald H0 beta = 1: p = 2.066e-01 | dAIC = 47.98 | dBIC = 42.15
+Splines + I(zero), com mês anterior: proporções do mês: n = 5430 | beta_logN = 0.7796 (EP agrup. 0.0571) | Wald H0 beta = 1: p = 1.137e-04 | dAIC = 569.92 | dBIC = 563.32
+Splines + I(zero), com mês anterior: proporções do mês anterior: n = 5430 | beta_logN = 0.8355 (EP agrup. 0.0526) | Wald H0 beta = 1: p = 1.765e-03 | dAIC = 250.43 | dBIC = 243.83
+r_Q medio por decil de populacao, Offset log(N): [0.512, 0.228, 0.157, 0.143, 0.102, -0.178, 0.073, -0.192, -0.454, -0.302]
+r_Q medio por decil de populacao, log(N) livre: [0.303, 0.084, 0.058, 0.06, 0.044, -0.19, 0.093, -0.11, -0.313, -0.001]
+
+Forma principal com Offset log(N) (alternativa; EP agrupados por municipio):
+                 Generalized Linear Model Regression Results                  
+==============================================================================
+Dep. Variable:           TOTAL_MULTAS   No. Observations:                 6220
+Model:                            GLM   Df Residuals:                     6193
+Model Family:        NegativeBinomial   Df Model:                           26
+Link Function:                    Log   Scale:                          1.0000
+Method:                          IRLS   Log-Likelihood:                -29882.
+Date:                Sat, 21 Nov 2026   Deviance:                       6584.1
+Time:                        19:10:24   Pearson chi2:                 7.99e+03
+No. Iterations:                    12   Pseudo R-squ. (CS):             0.3472
+Covariance Type:              cluster                                         
+==================================================================================================================
+                                                     coef    std err          z      P>|z|      [0.025      0.975]
+------------------------------------------------------------------------------------------------------------------
+Intercept                                         -5.2190      0.151    -34.519      0.000      -5.515      -4.923
+C(MESORREGIAO)[T.ARARAQUARA]                       0.3679      0.136      2.700      0.007       0.101       0.635
+C(MESORREGIAO)[T.ASSIS]                            0.4092      0.120      3.406      0.001       0.174       0.645
+C(MESORREGIAO)[T.BAURU]                            0.1519      0.112      1.356      0.175      -0.068       0.371
+C(MESORREGIAO)[T.CAMPINAS]                         0.0507      0.124      0.410      0.682      -0.192       0.293
+C(MESORREGIAO)[T.ITAPETININGA]                    -0.0727      0.151     -0.481      0.630      -0.369       0.223
+C(MESORREGIAO)[T.LITORAL SUL PAULISTA]             0.1324      0.143      0.929      0.353      -0.147       0.412
+C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]    -0.3004      0.157     -1.917      0.055      -0.608       0.007
+C(MESORREGIAO)[T.MARILIA]                          0.4752      0.151      3.145      0.002       0.179       0.771
+C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]      -0.3455      0.140     -2.464      0.014      -0.620      -0.071
+C(MESORREGIAO)[T.PIRACICABA]                       0.2379      0.144      1.650      0.099      -0.045       0.520
+C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]              0.2164      0.108      2.003      0.045       0.005       0.428
+C(MESORREGIAO)[T.RIBEIRAO PRETO]                  -0.0391      0.115     -0.340      0.734      -0.265       0.186
+C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]            0.1251      0.098      1.275      0.202      -0.067       0.318
+C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]        -0.1101      0.120     -0.919      0.358      -0.345       0.125
+PROP_OUTRA_UF                                      0.0531      2.593      0.020      0.984      -5.030       5.136
+PROP_OUTRA_UF_NL1                                -26.1284     80.396     -0.325      0.745    -183.701     131.444
+PROP_OUTRA_UF_NL2                                 45.4221    135.273      0.336      0.737    -219.708     310.552
+PROP_OUTRA_UF_ZERO                                -0.4473      0.075     -5.969      0.000      -0.594      -0.300
+PROP_UTILITARIOS                                   1.4789      0.832      1.777      0.076      -0.152       3.110
+PROP_UTILITARIOS_NL1                              -9.6537     11.091     -0.870      0.384     -31.392      12.085
+PROP_UTILITARIOS_NL2                              14.1954     21.731      0.653      0.514     -28.396      56.787
+PROP_UTILITARIOS_ZERO                             -0.4673      0.068     -6.856      0.000      -0.601      -0.334
+PROP_MOTOS                                        -1.2052      0.307     -3.923      0.000      -1.807      -0.603
+PROP_MOTOS_NL1                                     0.7529      0.869      0.866      0.386      -0.950       2.456
+PROP_MOTOS_NL2                                     0.7626      3.024      0.252      0.801      -5.164       6.690
+PROP_MOTOS_ZERO                                   -0.9720      0.088    -11.062      0.000      -1.144      -0.800
+==================================================================================================================
+
+
+FORMA FUNCIONAL DAS PROPORCOES (NB2; testes contra a forma linear)
+Nos da spline (quantis (0.05, 0.35, 0.65, 0.95) dos valores positivos no treino): {'PROP_OUTRA_UF': (np.float64(0.010050251256281407), np.float64(0.03125), np.float64(0.06363728457281786), np.float64(0.3076923076923077)), 'PROP_UTILITARIOS': (np.float64(0.03571428571428571), np.float64(0.09523809523809523), np.float64(0.16666666666666666), np.float64(0.5)), 'PROP_MOTOS': (np.float64(0.13490873533246414), np.float64(0.3870967741935484), np.float64(0.5609756097560976), np.float64(0.8571428571428571))}
+Linear: AIC = 61537.01 | BIC = 61671.72 | maior |r_Q medio| por decil = 0.824
+Linear + I(zero): AIC = 59269.07 | BIC = 59423.98 | maior |r_Q medio| por decil = 0.144 | TRV = 2273.946 (3 gl, p = 0.000e+00) | Wald agrup. = 707.194 (p = 5.781e-153) | dAIC = 2267.95 | dBIC = 2247.74
+Splines: AIC = 59857.21 | BIC = 60032.33 | maior |r_Q medio| por decil = 0.387 | TRV = 1691.803 (6 gl, p = 0.000e+00) | Wald agrup. = 431.413 (p = 4.904e-90) | dAIC = 1679.80 | dBIC = 1639.39
+Splines + I(zero): AIC = 59205.71 | BIC = 59401.04 | maior |r_Q medio| por decil = 0.176 | TRV = 2349.299 (9 gl, p = 0.000e+00) | Wald agrup. = 876.456 (p = 7.307e-183) | dAIC = 2331.30 | dBIC = 2270.68
+Splines + I(zero), por proporcao (Wald agrupado: estatistica, gl, p):
+   PROP_OUTRA_UF: nao linear 9.310 (2, 9.513e-03) | zero 37.117 (1, 1.112e-09) | total 194.451 (4, 5.858e-41)
+   PROP_UTILITARIOS: nao linear 13.304 (2, 1.292e-03) | zero 86.280 (1, 1.562e-20) | total 327.281 (4, 1.407e-69)
+   PROP_MOTOS: nao linear 5.538 (2, 6.272e-02) | zero 121.973 (1, 2.341e-28) | total 282.113 (4, 7.804e-60)
+
+                 Generalized Linear Model Regression Results                  
+==============================================================================
+Dep. Variable:           TOTAL_MULTAS   No. Observations:                 6220
+Model:                            GLM   Df Residuals:                     6192
+Model Family:        NegativeBinomial   Df Model:                           27
+Link Function:                    Log   Scale:                          1.0000
+Method:                          IRLS   Log-Likelihood:                -29574.
+Date:                Sat, 21 Nov 2026   Deviance:                       6498.0
+Time:                        19:10:24   Pearson chi2:                 8.94e+03
+No. Iterations:                    41   Pseudo R-squ. (CS):              1.000
+Covariance Type:              cluster                                         
+==================================================================================================================
+                                                     coef    std err          z      P>|z|      [0.025      0.975]
+------------------------------------------------------------------------------------------------------------------
+Intercept                                         -3.2222      0.539     -5.975      0.000      -4.279      -2.165
+C(MESORREGIAO)[T.ARARAQUARA]                       0.4053      0.108      3.756      0.000       0.194       0.617
+C(MESORREGIAO)[T.ASSIS]                            0.3861      0.100      3.854      0.000       0.190       0.582
+C(MESORREGIAO)[T.BAURU]                            0.1787      0.092      1.933      0.053      -0.003       0.360
+C(MESORREGIAO)[T.CAMPINAS]                         0.1920      0.111      1.733      0.083      -0.025       0.409
+C(MESORREGIAO)[T.ITAPETININGA]                    -0.0563      0.116     -0.485      0.628      -0.284       0.171
+C(MESORREGIAO)[T.LITORAL SUL PAULISTA]             0.2207      0.140      1.575      0.115      -0.054       0.495
+C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]    -0.0924      0.142     -0.651      0.515      -0.371       0.186
+C(MESORREGIAO)[T.MARILIA]                          0.4602      0.144      3.191      0.001       0.178       0.743
+C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]       0.2096      0.128      1.638      0.101      -0.041       0.460
+C(MESORREGIAO)[T.PIRACICABA]                       0.3122      0.121      2.574      0.010       0.074       0.550
+C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]              0.1847      0.092      2.015      0.044       0.005       0.364
+C(MESORREGIAO)[T.RIBEIRAO PRETO]                   0.0227      0.099      0.229      0.819      -0.172       0.217
+C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]            0.0894      0.080      1.116      0.264      -0.068       0.246
+C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]        -0.0042      0.103     -0.040      0.968      -0.206       0.197
+PROP_OUTRA_UF                                      3.0703      2.369      1.296      0.195      -1.572       7.713
+PROP_OUTRA_UF_NL1                               -178.0881     70.381     -2.530      0.011    -316.032     -40.144
+PROP_OUTRA_UF_NL2                                306.0916    118.551      2.582      0.010      73.737     538.446
+PROP_OUTRA_UF_ZERO                                -0.6058      0.099     -6.092      0.000      -0.801      -0.411
+PROP_UTILITARIOS                                   1.5432      0.823      1.876      0.061      -0.069       3.156
+PROP_UTILITARIOS_NL1                             -15.9290     13.358     -1.192      0.233     -42.111      10.253
+PROP_UTILITARIOS_NL2                              27.3427     26.713      1.024      0.306     -25.013      79.698
+PROP_UTILITARIOS_ZERO                             -0.5919      0.064     -9.289      0.000      -0.717      -0.467
+PROP_MOTOS                                        -0.8065      0.321     -2.510      0.012      -1.436      -0.177
+PROP_MOTOS_NL1                                     0.4920      0.803      0.613      0.540      -1.082       2.066
+PROP_MOTOS_NL2                                     0.3660      2.941      0.124      0.901      -5.398       6.130
+PROP_MOTOS_ZERO                                   -0.9598      0.087    -11.044      0.000      -1.130      -0.789
+LOG_POP                                            0.7838      0.057     13.782      0.000       0.672       0.895
+==================================================================================================================
+
+MECANISMO DAS PROPORCOES (linear x splines + I(zero) em cada cenario)
+Todos os municípios: n = 6220 | municipios = 645 | TRV = 2349.299 (9 gl, p = 0.000e+00) | Wald agrup. p = 7.307e-183 | dAIC = 2331.30 | dBIC = 2270.68 | maior |r_Q| linear = 0.821, splines = 0.174
+   IRR por 10 p.p. (linear): PROP_OUTRA_UF: 1.0448, PROP_UTILITARIOS: 1.0254, PROP_MOTOS: 0.9877
+População >= 20 mil hab.: n = 2514 | municipios = 252 | TRV = 664.599 (9 gl, p = 2.809e-137) | Wald agrup. p = 1.320e-80 | dAIC = 646.60 | dBIC = 594.13 | maior |r_Q| linear = 0.661, splines = 0.180
+   IRR por 10 p.p. (linear): PROP_OUTRA_UF: 1.0667, PROP_UTILITARIOS: 1.1961, PROP_MOTOS: 0.9890
+Com mês anterior: proporções do mês: n = 5430 | municipios = 645 | TRV = 2012.670 (9 gl, p = 0.000e+00) | Wald agrup. p = 1.709e-162 | dAIC = 1994.67 | dBIC = 1935.27 | maior |r_Q| linear = 0.734, splines = 0.149
+   IRR por 10 p.p. (linear): PROP_OUTRA_UF: 1.0419, PROP_UTILITARIOS: 1.0350, PROP_MOTOS: 0.9885
+Com mês anterior: proporções do mês anterior: n = 5430 | municipios = 645 | TRV = 709.820 (9 gl, p = 5.352e-147) | Wald agrup. p = 8.512e-43 | dAIC = 691.82 | dBIC = 632.42 | maior |r_Q| linear = 0.490, splines = 0.100
+   IRR por 10 p.p. (linear): PROP_OUTRA_UF_ANT: 1.0468, PROP_UTILITARIOS_ANT: 1.0099, PROP_MOTOS_ANT: 0.9729
+
+
+GEE (NB2 com alpha fixado em alpha_hat; EP robustos)
+
+Independente: rho = None | QIC = 7074.185 | QICu = 6553.987
+==================================================================================================================
+                                                     coef    std err          z      P>|z|      [0.025      0.975]
+------------------------------------------------------------------------------------------------------------------
+Intercept                                         -3.2222      0.990     -3.256      0.001      -5.162      -1.282
+C(MESORREGIAO)[T.ARARAQUARA]                       0.4053      0.107      3.775      0.000       0.195       0.616
+C(MESORREGIAO)[T.ASSIS]                            0.3861      0.099      3.903      0.000       0.192       0.580
+C(MESORREGIAO)[T.BAURU]                            0.1787      0.091      1.964      0.049       0.000       0.357
+C(MESORREGIAO)[T.CAMPINAS]                         0.1920      0.125      1.533      0.125      -0.054       0.438
+C(MESORREGIAO)[T.ITAPETININGA]                    -0.0563      0.117     -0.482      0.630      -0.285       0.173
+C(MESORREGIAO)[T.LITORAL SUL PAULISTA]             0.2207      0.144      1.535      0.125      -0.061       0.503
+C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]    -0.0924      0.161     -0.574      0.566      -0.408       0.223
+C(MESORREGIAO)[T.MARILIA]                          0.4602      0.163      2.825      0.005       0.141       0.779
+C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]       0.2096      0.115      1.818      0.069      -0.016       0.436
+C(MESORREGIAO)[T.PIRACICABA]                       0.3122      0.122      2.564      0.010       0.074       0.551
+C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]              0.1847      0.091      2.019      0.043       0.005       0.364
+C(MESORREGIAO)[T.RIBEIRAO PRETO]                   0.0227      0.101      0.224      0.822      -0.175       0.221
+C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]            0.0894      0.080      1.116      0.264      -0.068       0.246
+C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]        -0.0042      0.109     -0.038      0.970      -0.218       0.210
+PROP_OUTRA_UF                                      3.0703      3.224      0.952      0.341      -3.248       9.389
+PROP_OUTRA_UF_NL1                               -178.0878     76.708     -2.322      0.020    -328.434     -27.742
+PROP_OUTRA_UF_NL2                                306.0911    127.415      2.402      0.016      56.362     555.820
+PROP_OUTRA_UF_ZERO                                -0.6058      0.165     -3.675      0.000      -0.929      -0.283
+PROP_UTILITARIOS                                   1.5432      0.907      1.702      0.089      -0.234       3.321
+PROP_UTILITARIOS_NL1                             -15.9291     17.502     -0.910      0.363     -50.231      18.373
+PROP_UTILITARIOS_NL2                              27.3428     35.479      0.771      0.441     -42.195      96.880
+PROP_UTILITARIOS_ZERO                             -0.5919      0.074     -7.973      0.000      -0.737      -0.446
+PROP_MOTOS                                        -0.8065      0.361     -2.231      0.026      -1.515      -0.098
+PROP_MOTOS_NL1                                     0.4920      0.837      0.588      0.557      -1.149       2.133
+PROP_MOTOS_NL2                                     0.3660      3.551      0.103      0.918      -6.594       7.326
+PROP_MOTOS_ZERO                                   -0.9598      0.094    -10.240      0.000      -1.143      -0.776
+LOG_POP                                            0.7838      0.101      7.773      0.000       0.586       0.981
+==================================================================================================================
+Permutável: rho = 0.5718462166221363 | QIC = 7183.002 | QICu = 6832.521
+==================================================================================================================
+                                                     coef    std err          z      P>|z|      [0.025      0.975]
+------------------------------------------------------------------------------------------------------------------
+Intercept                                         -3.6135      0.564     -6.402      0.000      -4.720      -2.507
+C(MESORREGIAO)[T.ARARAQUARA]                       0.4542      0.112      4.071      0.000       0.236       0.673
+C(MESORREGIAO)[T.ASSIS]                            0.4595      0.111      4.126      0.000       0.241       0.678
+C(MESORREGIAO)[T.BAURU]                            0.2210      0.095      2.322      0.020       0.034       0.408
+C(MESORREGIAO)[T.CAMPINAS]                         0.2777      0.130      2.136      0.033       0.023       0.533
+C(MESORREGIAO)[T.ITAPETININGA]                    -0.0119      0.128     -0.093      0.926      -0.263       0.240
+C(MESORREGIAO)[T.LITORAL SUL PAULISTA]             0.3798      0.143      2.659      0.008       0.100       0.660
+C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]    -0.0709      0.164     -0.433      0.665      -0.392       0.250
+C(MESORREGIAO)[T.MARILIA]                          0.4758      0.177      2.695      0.007       0.130       0.822
+C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]       0.2508      0.126      1.984      0.047       0.003       0.499
+C(MESORREGIAO)[T.PIRACICABA]                       0.3669      0.144      2.550      0.011       0.085       0.649
+C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]              0.2320      0.093      2.484      0.013       0.049       0.415
+C(MESORREGIAO)[T.RIBEIRAO PRETO]                   0.0854      0.104      0.820      0.412      -0.119       0.290
+C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]            0.0879      0.082      1.073      0.283      -0.073       0.248
+C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]         0.0305      0.111      0.275      0.784      -0.187       0.248
+PROP_OUTRA_UF                                     -1.8226      1.421     -1.283      0.200      -4.607       0.962
+PROP_OUTRA_UF_NL1                                -17.4986     44.024     -0.397      0.691    -103.784      68.786
+PROP_OUTRA_UF_NL2                                 35.5249     74.190      0.479      0.632    -109.885     180.935
+PROP_OUTRA_UF_ZERO                                -0.4879      0.048    -10.096      0.000      -0.583      -0.393
+PROP_UTILITARIOS                                   0.3112      0.469      0.664      0.507      -0.608       1.230
+PROP_UTILITARIOS_NL1                              -4.8546      6.352     -0.764      0.445     -17.304       7.595
+PROP_UTILITARIOS_NL2                               7.5206     12.447      0.604      0.546     -16.875      31.916
+PROP_UTILITARIOS_ZERO                             -0.5530      0.043    -12.856      0.000      -0.637      -0.469
+PROP_MOTOS                                        -0.5293      0.203     -2.607      0.009      -0.927      -0.131
+PROP_MOTOS_NL1                                     0.9307      0.597      1.559      0.119      -0.239       2.101
+PROP_MOTOS_NL2                                    -2.4756      2.084     -1.188      0.235      -6.560       1.609
+PROP_MOTOS_ZERO                                   -0.8149      0.063    -12.948      0.000      -0.938      -0.692
+LOG_POP                                            0.8157      0.059     13.771      0.000       0.700       0.932
+==================================================================================================================
+AR(1): rho = 0.808450977636269 | QIC = 7452.561 | QICu = 7112.710
+==================================================================================================================
+                                                     coef    std err          z      P>|z|      [0.025      0.975]
+------------------------------------------------------------------------------------------------------------------
+Intercept                                         -3.9529      0.502     -7.867      0.000      -4.938      -2.968
+C(MESORREGIAO)[T.ARARAQUARA]                       0.5037      0.127      3.981      0.000       0.256       0.752
+C(MESORREGIAO)[T.ASSIS]                            0.5320      0.127      4.195      0.000       0.283       0.781
+C(MESORREGIAO)[T.BAURU]                            0.2094      0.103      2.029      0.042       0.007       0.412
+C(MESORREGIAO)[T.CAMPINAS]                         0.2903      0.134      2.164      0.030       0.027       0.553
+C(MESORREGIAO)[T.ITAPETININGA]                     0.0192      0.140      0.137      0.891      -0.256       0.295
+C(MESORREGIAO)[T.LITORAL SUL PAULISTA]             0.4173      0.150      2.778      0.005       0.123       0.712
+C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]    -0.0480      0.167     -0.288      0.773      -0.375       0.279
+C(MESORREGIAO)[T.MARILIA]                          0.4353      0.167      2.601      0.009       0.107       0.763
+C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]       0.2376      0.134      1.769      0.077      -0.026       0.501
+C(MESORREGIAO)[T.PIRACICABA]                       0.4246      0.175      2.430      0.015       0.082       0.767
+C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]              0.2502      0.108      2.306      0.021       0.038       0.463
+C(MESORREGIAO)[T.RIBEIRAO PRETO]                   0.0903      0.117      0.769      0.442      -0.140       0.321
+C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]            0.0891      0.096      0.930      0.352      -0.099       0.277
+C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]         0.0191      0.120      0.159      0.874      -0.217       0.255
+PROP_OUTRA_UF                                     -2.2237      1.494     -1.488      0.137      -5.153       0.705
+PROP_OUTRA_UF_NL1                                 -2.2444     46.326     -0.048      0.961     -93.042      88.553
+PROP_OUTRA_UF_NL2                                  9.9848     77.945      0.128      0.898    -142.785     162.755
+PROP_OUTRA_UF_ZERO                                -0.3885      0.045     -8.595      0.000      -0.477      -0.300
+PROP_UTILITARIOS                                   0.0607      0.511      0.119      0.905      -0.942       1.063
+PROP_UTILITARIOS_NL1                              -3.8793      6.910     -0.561      0.575     -17.423       9.664
+PROP_UTILITARIOS_NL2                               6.9012     13.521      0.510      0.610     -19.600      33.402
+PROP_UTILITARIOS_ZERO                             -0.5061      0.045    -11.365      0.000      -0.593      -0.419
+PROP_MOTOS                                        -0.4459      0.203     -2.198      0.028      -0.843      -0.048
+PROP_MOTOS_NL1                                     0.6661      0.601      1.108      0.268      -0.512       1.845
+PROP_MOTOS_NL2                                    -1.2308      2.061     -0.597      0.550      -5.270       2.808
+PROP_MOTOS_ZERO                                   -0.7484      0.060    -12.576      0.000      -0.865      -0.632
+LOG_POP                                            0.8441      0.052     16.189      0.000       0.742       0.946
+==================================================================================================================
+
+FUNCAO DE VARIANCIA
+NB1: alpha = 94.6468 | llf = -34840.0729 | AIC = 69738.1459 | BIC = 69933.4761
+NB-P: p = 2.1163 (IC 95% perfilado: (2.090857385173008, 2.1422927467754875)) | alpha = 0.244810 | llf = -29530.9365
+TRV NB-P x NB2 (H0: p = 2): 85.8412 (p = 1.950e-20) | NB-P x NB1 (H0: p = 1): 10618.2728 (p = 0.000e+00)
+
+                     NegativeBinomial Regression Results                      
+==============================================================================
+Dep. Variable:           TOTAL_MULTAS   No. Observations:                 6220
+Model:               NegativeBinomial   Df Residuals:                     6192
+Method:                           MLE   Df Model:                           27
+Date:                Sat, 21 Nov 2026   Pseudo R-squ.:                 0.08319
+Time:                        19:10:24   Log-Likelihood:                -34840.
+converged:                       True   LL-Null:                       -38001.
+Covariance Type:              cluster   LLR p-value:                     0.000
+==================================================================================================================
+                                                     coef    std err          z      P>|z|      [0.025      0.975]
+------------------------------------------------------------------------------------------------------------------
+Intercept                                         -5.9025      0.322    -18.351      0.000      -6.533      -5.272
+C(MESORREGIAO)[T.ARARAQUARA]                       0.1243      0.231      0.539      0.590      -0.328       0.577
+C(MESORREGIAO)[T.ASSIS]                            0.4507      0.170      2.655      0.008       0.118       0.783
+C(MESORREGIAO)[T.BAURU]                            0.1101      0.163      0.677      0.498      -0.209       0.429
+C(MESORREGIAO)[T.CAMPINAS]                        -0.6307      0.268     -2.352      0.019      -1.156      -0.105
+C(MESORREGIAO)[T.ITAPETININGA]                    -0.1752      0.175     -1.000      0.318      -0.519       0.168
+C(MESORREGIAO)[T.LITORAL SUL PAULISTA]            -0.0083      0.188     -0.044      0.965      -0.377       0.361
+C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]    -0.5328      0.219     -2.432      0.015      -0.962      -0.103
+C(MESORREGIAO)[T.MARILIA]                          0.4086      0.231      1.770      0.077      -0.044       0.861
+C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]      -0.1514      0.193     -0.785      0.432      -0.529       0.227
+C(MESORREGIAO)[T.PIRACICABA]                       0.0495      0.209      0.237      0.813      -0.360       0.459
+C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]              0.2499      0.206      1.211      0.226      -0.154       0.654
+C(MESORREGIAO)[T.RIBEIRAO PRETO]                  -0.1628      0.164     -0.992      0.321      -0.485       0.159
+C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]            0.0388      0.259      0.150      0.881      -0.469       0.547
+C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]        -0.4019      0.204     -1.967      0.049      -0.802      -0.002
+PROP_OUTRA_UF                                     -1.4884      6.201     -0.240      0.810     -13.642      10.665
+PROP_OUTRA_UF_NL1                                187.6430    166.319      1.128      0.259    -138.336     513.622
+PROP_OUTRA_UF_NL2                               -329.9683    275.449     -1.198      0.231    -869.838     209.901
+PROP_OUTRA_UF_ZERO                                 0.0862      0.168      0.512      0.609      -0.244       0.416
+PROP_UTILITARIOS                                  -3.1727      1.329     -2.387      0.017      -5.778      -0.567
+PROP_UTILITARIOS_NL1                              87.1669     19.756      4.412      0.000      48.445     125.889
+PROP_UTILITARIOS_NL2                            -180.0869     38.945     -4.624      0.000    -256.417    -103.757
+PROP_UTILITARIOS_ZERO                              0.0440      0.117      0.376      0.707      -0.185       0.273
+PROP_MOTOS                                        -2.1794      0.428     -5.088      0.000      -3.019      -1.340
+PROP_MOTOS_NL1                                    -0.5688      1.517     -0.375      0.708      -3.541       2.404
+PROP_MOTOS_NL2                                    10.9201      5.428      2.012      0.044       0.282      21.558
+PROP_MOTOS_ZERO                                   -0.3973      0.142     -2.799      0.005      -0.675      -0.119
+LOG_POP                                            1.1138      0.024     45.786      0.000       1.066       1.161
+alpha                                             94.6468     16.786      5.638      0.000      61.747     127.547
+==================================================================================================================
+
+                     NegativeBinomialP Regression Results                     
+==============================================================================
+Dep. Variable:           TOTAL_MULTAS   No. Observations:                 6220
+Model:              NegativeBinomialP   Df Residuals:                     6192
+Method:                           MLE   Df Model:                           27
+Date:                Sat, 21 Nov 2026   Pseudo R-squ.:                  0.2229
+Time:                        19:10:24   Log-Likelihood:                -29531.
+converged:                       True   LL-Null:                       -38001.
+Covariance Type:              cluster   LLR p-value:                     0.000
+==================================================================================================================
+                                                     coef    std err          z      P>|z|      [0.025      0.975]
+------------------------------------------------------------------------------------------------------------------
+Intercept                                         -2.8621      0.462     -6.194      0.000      -3.768      -1.956
+C(MESORREGIAO)[T.ARARAQUARA]                       0.4162      0.106      3.908      0.000       0.207       0.625
+C(MESORREGIAO)[T.ASSIS]                            0.3810      0.099      3.849      0.000       0.187       0.575
+C(MESORREGIAO)[T.BAURU]                            0.1899      0.091      2.082      0.037       0.011       0.369
+C(MESORREGIAO)[T.CAMPINAS]                         0.2294      0.106      2.172      0.030       0.022       0.436
+C(MESORREGIAO)[T.ITAPETININGA]                    -0.0379      0.115     -0.329      0.742      -0.264       0.188
+C(MESORREGIAO)[T.LITORAL SUL PAULISTA]             0.2434      0.136      1.788      0.074      -0.023       0.510
+C(MESORREGIAO)[T.MACRO METROPOLITANA PAULISTA]    -0.0560      0.137     -0.409      0.683      -0.325       0.213
+C(MESORREGIAO)[T.MARILIA]                          0.4752      0.151      3.147      0.002       0.179       0.771
+C(MESORREGIAO)[T.METROPOLITANA DE SAO PAULO]       0.2470      0.134      1.843      0.065      -0.016       0.510
+C(MESORREGIAO)[T.PIRACICABA]                       0.3247      0.120      2.705      0.007       0.089       0.560
+C(MESORREGIAO)[T.PRESIDENTE PRUDENTE]              0.1811      0.087      2.071      0.038       0.010       0.353
+C(MESORREGIAO)[T.RIBEIRAO PRETO]                   0.0413      0.096      0.433      0.665      -0.146       0.229
+C(MESORREGIAO)[T.SAO JOSE DO RIO PRETO]            0.0887      0.078      1.143      0.253      -0.063       0.241
+C(MESORREGIAO)[T.VALE DO PARAIBA PAULISTA]         0.0132      0.097      0.136      0.892      -0.178       0.204
+PROP_OUTRA_UF                                      2.4598      2.391      1.029      0.304      -2.226       7.145
+PROP_OUTRA_UF_NL1                               -169.9043     71.842     -2.365      0.018    -310.713     -29.096
+PROP_OUTRA_UF_NL2                                293.5727    120.932      2.428      0.015      56.551     530.594
+PROP_OUTRA_UF_ZERO                                -0.6478      0.092     -7.044      0.000      -0.828      -0.468
+PROP_UTILITARIOS                                   1.3916      0.776      1.794      0.073      -0.129       2.912
+PROP_UTILITARIOS_NL1                             -16.8477     11.799     -1.428      0.153     -39.973       6.277
+PROP_UTILITARIOS_NL2                              29.9223     23.467      1.275      0.202     -16.071      75.916
+PROP_UTILITARIOS_ZERO                             -0.6212      0.063     -9.825      0.000      -0.745      -0.497
+PROP_MOTOS                                        -0.7828      0.301     -2.599      0.009      -1.373      -0.192
+PROP_MOTOS_NL1                                     0.7875      0.796      0.989      0.323      -0.773       2.348
+PROP_MOTOS_NL2                                    -1.1092      2.869     -0.387      0.699      -6.732       4.514
+PROP_MOTOS_ZERO                                   -0.9672      0.082    -11.833      0.000      -1.127      -0.807
+LOG_POP                                            0.7488      0.047     15.775      0.000       0.656       0.842
+alpha                                              0.2448      0.013     19.129      0.000       0.220       0.270
+==================================================================================================================

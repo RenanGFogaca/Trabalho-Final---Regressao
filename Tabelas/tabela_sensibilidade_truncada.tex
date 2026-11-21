@@ -1,32 +1,42 @@
 \begin{table}[htbp]
 \centering
-\caption{NB2 e BN (NB2) truncada em zero, com a mesma fórmula e offset, no treino (a base só tem $Y \geq 1$). EP agrupados por município.}
+\caption{NB2 e BN (NB2) truncada em zero, com a mesma fórmula e exposição, no treino (a base só tem $Y \geq 1$). EP agrupados por município.}
 \label{tab:sensibilidade_truncada}
 \small
 \begin{tabular}{lrr}
 \toprule
  & NB2 & BN truncada em zero \\
 \midrule
-Intercepto ($\beta_0$) & $-$6,0145 (0,1092) & $-$6,0559 (0,1134) \\
-Prop. placas de outra UF ($\beta_1$) & 0,4760 (0,2387) & 0,4865 (0,2478) \\
-Prop. utilitários/pesados ($\beta_2$) & 0,2594 (0,1458) & 0,2708 (0,1559) \\
-Prop. motocicletas ($\beta_3$) & $-$0,1620 (0,0977) & $-$0,1400 (0,1015) \\
-Meso.: ARARAQUARA & 0,6770 (0,1455) & 0,7033 (0,1483) \\
-Meso.: ASSIS & 0,6470 (0,1588) & 0,6654 (0,1630) \\
-Meso.: BAURU & 0,3116 (0,1190) & 0,3296 (0,1222) \\
-Meso.: CAMPINAS & 0,4271 (0,1338) & 0,4546 (0,1360) \\
-Meso.: ITAPETININGA & 0,0641 (0,1683) & 0,0781 (0,1718) \\
-Meso.: LITORAL SUL PAULISTA & 0,5518 (0,1565) & 0,5801 (0,1589) \\
-Meso.: MACRO METROPOLITANA PAULISTA & 0,0209 (0,1737) & 0,0476 (0,1759) \\
-Meso.: MARILIA & 0,5249 (0,1306) & 0,5395 (0,1340) \\
-Meso.: METROPOLITANA DE SAO PAULO & 0,0790 (0,1508) & 0,1078 (0,1529) \\
-Meso.: PIRACICABA & 0,5819 (0,1812) & 0,6079 (0,1845) \\
-Meso.: PRESIDENTE PRUDENTE & 0,3532 (0,1234) & 0,3657 (0,1272) \\
-Meso.: RIBEIRAO PRETO & 0,2256 (0,1320) & 0,2472 (0,1351) \\
-Meso.: SAO JOSE DO RIO PRETO & 0,1298 (0,1082) & 0,1300 (0,1120) \\
-Meso.: VALE DO PARAIBA PAULISTA & 0,0958 (0,1330) & 0,1136 (0,1362) \\
-$\alpha$ (EP) & 0,5785 (0,0104) & 0,6131 (0,0278) \\
-Log-verossimilhança & $-$30.756,03 & $-$30.675,35 \\
+Intercepto ($\beta_0$) & $-$3,2222 (0,5393) & $-$3,2685 (0,5360) \\
+$\log(N_i)$ & 0,7838 (0,0569) & 0,7866 (0,0564) \\
+Prop. placas de outra UF: termo linear & 3,0703 (2,3687) & 3,1825 (2,3787) \\
+Prop. placas de outra UF: termo não linear 1 & $-$178,0881 (70,3810) & $-$178,2373 (70,8010) \\
+Prop. placas de outra UF: termo não linear 2 & 306,0916 (118,5506) & 305,9951 (119,3251) \\
+I(Prop. placas de outra UF = 0) & $-$0,6058 (0,0994) & $-$0,6030 (0,0989) \\
+Prop. utilitários/pesados: termo linear & 1,5432 (0,8226) & 1,6166 (0,8409) \\
+Prop. utilitários/pesados: termo não linear 1 & $-$15,9290 (13,3584) & $-$16,0232 (13,6557) \\
+Prop. utilitários/pesados: termo não linear 2 & 27,3427 (26,7125) & 27,2187 (27,3506) \\
+I(Prop. utilitários/pesados = 0) & $-$0,5919 (0,0637) & $-$0,6210 (0,0634) \\
+Prop. motocicletas: termo linear & $-$0,8065 (0,3213) & $-$0,8284 (0,3287) \\
+Prop. motocicletas: termo não linear 1 & 0,4920 (0,8030) & 0,6269 (0,8612) \\
+Prop. motocicletas: termo não linear 2 & 0,3660 (2,9407) & $-$0,1441 (3,1702) \\
+I(Prop. motocicletas = 0) & $-$0,9598 (0,0869) & $-$1,0511 (0,0906) \\
+Meso.: ARARAQUARA & 0,4053 (0,1079) & 0,4153 (0,1093) \\
+Meso.: ASSIS & 0,3861 (0,1002) & 0,3931 (0,1017) \\
+Meso.: BAURU & 0,1787 (0,0925) & 0,1874 (0,0940) \\
+Meso.: CAMPINAS & 0,1920 (0,1108) & 0,1979 (0,1116) \\
+Meso.: ITAPETININGA & $-$0,0563 (0,1162) & $-$0,0511 (0,1184) \\
+Meso.: LITORAL SUL PAULISTA & 0,2207 (0,1401) & 0,2278 (0,1407) \\
+Meso.: MACRO METROPOLITANA PAULISTA & $-$0,0924 (0,1420) & $-$0,0846 (0,1424) \\
+Meso.: MARILIA & 0,4602 (0,1442) & 0,4799 (0,1478) \\
+Meso.: METROPOLITANA DE SAO PAULO & 0,2096 (0,1279) & 0,2087 (0,1286) \\
+Meso.: PIRACICABA & 0,3122 (0,1213) & 0,3236 (0,1225) \\
+Meso.: PRESIDENTE PRUDENTE & 0,1847 (0,0917) & 0,1897 (0,0935) \\
+Meso.: RIBEIRAO PRETO & 0,0227 (0,0991) & 0,0312 (0,1004) \\
+Meso.: SAO JOSE DO RIO PRETO & 0,0894 (0,0801) & 0,0885 (0,0819) \\
+Meso.: VALE DO PARAIBA PAULISTA & $-$0,0042 (0,1029) & 0,0003 (0,1044) \\
+$\alpha$ (EP) & 0,4062 (0,0076) & 0,4233 (0,0283) \\
+Log-verossimilhança & $-$29.573,86 & $-$29.466,87 \\
 \bottomrule
 \end{tabular}
 \end{table}

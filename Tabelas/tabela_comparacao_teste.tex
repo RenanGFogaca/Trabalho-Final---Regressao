@@ -1,15 +1,16 @@
 \begin{table}[htbp]
 \centering
-\caption{Log-score na base de teste ($n = 1.257$; set/2026 e out/2026), com parâmetros do treino. $\Delta$: diferença para o menor valor. O quase-Poisson não tem verossimilhança.}
+\caption{Log-score na base de teste ($n = 1.256$; set/2026 e out/2026), com parâmetros do treino. $\Delta$: diferença para o menor valor. O quase-Poisson não tem verossimilhança. A ligação canônica não define a média para 1 observação de teste (SAO PAULO), retirada de todos os modelos.}
 \label{tab:comparacao_teste}
 \small
 \begin{tabular}{lrrrr}
 \toprule
 Modelo & Parâmetros & Log-verossimilhança & $-2\log L$ & $\Delta(-2\log L)$ \\
 \midrule
-Poisson & 18 & $-$115.608,99 & 231.217,97 & 218.731,52 \\
-Binomial Negativa (NB2), ligação log & 19 & $-$6.243,23 & 12.486,46 & 0,00 \\
-Binomial Negativa, ligação canônica & 20 & $-$6.865,93 & 13.731,86 & 1.245,41 \\
+Poisson & 28 & $-$54.814,12 & 109.628,24 & 97.714,97 \\
+Binomial Negativa (NB1), ligação log & 29 & $-$7.104,08 & 14.208,15 & 2.294,88 \\
+Binomial Negativa (NB2), ligação log & 29 & $-$5.956,64 & 11.913,27 & 0,00 \\
+Binomial Negativa, ligação canônica & 29 & $-$6.225,29 & 12.450,59 & 537,31 \\
 \bottomrule
 \end{tabular}
 \end{table}

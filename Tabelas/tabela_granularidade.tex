@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering
+\caption{Curva de complexidade da NB2 segundo a granularidade do efeito regional (proporções e exposição do modelo principal em todos os níveis; com efeito de município, $\log N_i$ é constante dentro do município e é absorvido pelo efeito, que usa o offset). Na validação cruzada os municípios de validação ficam fora do ajuste, então o efeito de município só é avaliado no treino e no teste (meses novos dos mesmos municípios).}
+\label{tab:granularidade}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+\multicolumn{3}{c}{} & \multicolumn{3}{c}{$-$Log-veross. média} & \multicolumn{3}{c}{RMSE da taxa} \\
+Efeito regional & Parâm. regionais & $\hat\alpha$ & Treino & Validação cruzada & Teste & Treino & Validação cruzada & Teste \\
+\midrule
+Nenhum & 0 & 0,4245 & 4,7766 & 4,8490 (0,3381) & 4,7965 & 25,64 & 25,60 (4,23) & 26,98 \\
+Mesorregião & 14 & 0,4062 & 4,7546 & 4,8385 (0,3477) & 4,7701 & 25,26 & 25,53 (4,21) & 26,39 \\
+Microrregião & 62 & 0,3711 & 4,7099 & 4,8662 (0,3619) & 4,7368 & 24,82 & 26,28 (3,92) & 26,12 \\
+Município & 644 & 0,1559 & 4,3355 & -- & 4,5999 & 17,74 & -- & 21,06 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
