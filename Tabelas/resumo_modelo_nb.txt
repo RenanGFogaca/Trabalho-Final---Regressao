@@ -9,8 +9,8 @@ Model:                            GLM   Df Residuals:                     6192
 Model Family:        NegativeBinomial   Df Model:                           27
 Link Function:                    Log   Scale:                          1.0000
 Method:                          IRLS   Log-Likelihood:                -29574.
-Date:                Sat, 21 Nov 2026   Deviance:                       6498.0
-Time:                        19:10:23   Pearson chi2:                 8.94e+03
+Date:                Fri, 11 Dec 2026   Deviance:                       6498.0
+Time:                        18:11:26   Pearson chi2:                 8.94e+03
 No. Iterations:                    41   Pseudo R-squ. (CS):              1.000
 Covariance Type:            nonrobust                                         
 ==================================================================================================================
@@ -55,8 +55,8 @@ Model:                            GLM   Df Residuals:                     6192
 Model Family:        NegativeBinomial   Df Model:                           27
 Link Function:                    Log   Scale:                          1.0000
 Method:                          IRLS   Log-Likelihood:                -29574.
-Date:                Sat, 21 Nov 2026   Deviance:                       6498.0
-Time:                        19:10:23   Pearson chi2:                 8.94e+03
+Date:                Fri, 11 Dec 2026   Deviance:                       6498.0
+Time:                        18:11:26   Pearson chi2:                 8.94e+03
 No. Iterations:                    41   Pseudo R-squ. (CS):              1.000
 Covariance Type:              cluster                                         
 ==================================================================================================================
@@ -136,8 +136,8 @@ Model:                            GLM   Df Residuals:                     6192
 Model Family:                 Poisson   Df Model:                           27
 Link Function:                    Log   Scale:                          1.0000
 Method:                          IRLS   Log-Likelihood:            -2.5388e+05
-Date:                Sat, 21 Nov 2026   Deviance:                   4.7355e+05
-Time:                        19:10:23   Pearson chi2:                 5.75e+05
+Date:                Fri, 11 Dec 2026   Deviance:                   4.7355e+05
+Time:                        18:11:26   Pearson chi2:                 5.75e+05
 No. Iterations:                     9   Pseudo R-squ. (CS):              1.000
 Covariance Type:            nonrobust                                         
 ==================================================================================================================
@@ -182,8 +182,8 @@ Model:                            GLM   Df Residuals:                     6192
 Model Family:                 Poisson   Df Model:                           27
 Link Function:                    Log   Scale:                          92.864
 Method:                          IRLS   Log-Likelihood:                -2733.9
-Date:                Sat, 21 Nov 2026   Deviance:                   4.7355e+05
-Time:                        19:10:23   Pearson chi2:                 5.75e+05
+Date:                Fri, 11 Dec 2026   Deviance:                   4.7355e+05
+Time:                        18:11:26   Pearson chi2:                 5.75e+05
 No. Iterations:                    10   Pseudo R-squ. (CS):              1.000
 Covariance Type:            nonrobust                                         
 ==================================================================================================================
@@ -237,8 +237,8 @@ Model:                            GLM   Df Residuals:                     6190
 Model Family:        NegativeBinomial   Df Model:                           29
 Link Function:                    Log   Scale:                          1.0000
 Method:                          IRLS   Log-Likelihood:                -29540.
-Date:                Sat, 21 Nov 2026   Deviance:                       6498.6
-Time:                        19:10:23   Pearson chi2:                 8.79e+03
+Date:                Fri, 11 Dec 2026   Deviance:                       6498.6
+Time:                        18:11:26   Pearson chi2:                 8.79e+03
 No. Iterations:                    40   Pseudo R-squ. (CS):              1.000
 Covariance Type:              cluster                                         
 ==================================================================================================================
@@ -285,8 +285,8 @@ Model:                            GLM   Df Residuals:                     6183
 Model Family:        NegativeBinomial   Df Model:                           36
 Link Function:                    Log   Scale:                          1.0000
 Method:                          IRLS   Log-Likelihood:                -29523.
-Date:                Sat, 21 Nov 2026   Deviance:                       6498.6
-Time:                        19:10:23   Pearson chi2:                 8.77e+03
+Date:                Fri, 11 Dec 2026   Deviance:                       6498.6
+Time:                        18:11:26   Pearson chi2:                 8.77e+03
 No. Iterations:                    40   Pseudo R-squ. (CS):              1.000
 Covariance Type:              cluster                                         
 ==================================================================================================================
@@ -369,8 +369,8 @@ SENSIBILIDADE 2: BN TRUNCADA EM ZERO (TruncatedLFNegativeBinomialP, p = 2)
 Dep. Variable:                     TOTAL_MULTAS   No. Observations:                 6220
 Model:             TruncatedLFNegativeBinomialP   Df Residuals:                     6191
 Method:                                     MLE   Df Model:                           27
-Date:                          Sat, 21 Nov 2026   Pseudo R-squ.:                  0.1908
-Time:                                  19:10:24   Log-Likelihood:                -29467.
+Date:                          Fri, 11 Dec 2026   Pseudo R-squ.:                  0.1908
+Time:                                  18:11:27   Log-Likelihood:                -29467.
 converged:                                 True   LL-Null:                       -36417.
 Covariance Type:                        cluster   LLR p-value:                     0.000
 ==================================================================================================================
@@ -438,8 +438,8 @@ Model:                            GLM   Df Residuals:                     6193
 Model Family:        NegativeBinomial   Df Model:                           26
 Link Function:                    Log   Scale:                          1.0000
 Method:                          IRLS   Log-Likelihood:                -29882.
-Date:                Sat, 21 Nov 2026   Deviance:                       6584.1
-Time:                        19:10:24   Pearson chi2:                 7.99e+03
+Date:                Fri, 11 Dec 2026   Deviance:                       6584.1
+Time:                        18:11:27   Pearson chi2:                 7.99e+03
 No. Iterations:                    12   Pseudo R-squ. (CS):             0.3472
 Covariance Type:              cluster                                         
 ==================================================================================================================
@@ -493,8 +493,8 @@ Model:                            GLM   Df Residuals:                     6192
 Model Family:        NegativeBinomial   Df Model:                           27
 Link Function:                    Log   Scale:                          1.0000
 Method:                          IRLS   Log-Likelihood:                -29574.
-Date:                Sat, 21 Nov 2026   Deviance:                       6498.0
-Time:                        19:10:24   Pearson chi2:                 8.94e+03
+Date:                Fri, 11 Dec 2026   Deviance:                       6498.0
+Time:                        18:11:27   Pearson chi2:                 8.94e+03
 No. Iterations:                    41   Pseudo R-squ. (CS):              1.000
 Covariance Type:              cluster                                         
 ==================================================================================================================
@@ -653,8 +653,8 @@ TRV NB-P x NB2 (H0: p = 2): 85.8412 (p = 1.950e-20) | NB-P x NB1 (H0: p = 1): 10
 Dep. Variable:           TOTAL_MULTAS   No. Observations:                 6220
 Model:               NegativeBinomial   Df Residuals:                     6192
 Method:                           MLE   Df Model:                           27
-Date:                Sat, 21 Nov 2026   Pseudo R-squ.:                 0.08319
-Time:                        19:10:24   Log-Likelihood:                -34840.
+Date:                Fri, 11 Dec 2026   Pseudo R-squ.:                 0.08319
+Time:                        18:11:27   Log-Likelihood:                -34840.
 converged:                       True   LL-Null:                       -38001.
 Covariance Type:              cluster   LLR p-value:                     0.000
 ==================================================================================================================
@@ -696,8 +696,8 @@ alpha                                             94.6468     16.786      5.638 
 Dep. Variable:           TOTAL_MULTAS   No. Observations:                 6220
 Model:              NegativeBinomialP   Df Residuals:                     6192
 Method:                           MLE   Df Model:                           27
-Date:                Sat, 21 Nov 2026   Pseudo R-squ.:                  0.2229
-Time:                        19:10:24   Log-Likelihood:                -29531.
+Date:                Fri, 11 Dec 2026   Pseudo R-squ.:                  0.2229
+Time:                        18:11:27   Log-Likelihood:                -29531.
 converged:                       True   LL-Null:                       -38001.
 Covariance Type:              cluster   LLR p-value:                     0.000
 ==================================================================================================================

@@ -6,7 +6,7 @@ Renan Gabriel Fogaça 21/11/2026
 Executa o pipeline completo na ordem correta e para no primeiro erro.
 
 Uso:
-    python executar_tudo.py                    Processamento -> EDA -> Graf_Tabela -> Modelagem -> Diagnostico -> avaliacao
+    python executar_tudo.py                    Processamento -> EDA -> Graf_Tabela -> Modelagem -> Diagnostico -> avaliacao -> info_sessao
     python executar_tudo.py --converter        roda antes o Conversao_CSV.py (exige os CSVs do DETRAN-SP em Dados/)
     python executar_tudo.py --atualizar-ibge   repassa a opção ao Processamento.py (nova consulta às APIs do IBGE)
 """
@@ -17,7 +17,8 @@ import argparse
 import subprocess
 
 PASTA_BASE = os.path.dirname(os.path.abspath(__file__))
-ETAPAS = ['Processamento.py', 'EDA.py', 'Graf_Tabela.py', 'Modelagem.py', 'Diagnostico.py', 'avaliacao.py']
+ETAPAS = ['Processamento.py', 'EDA.py', 'Graf_Tabela.py', 'Modelagem.py', 'Diagnostico.py', 'avaliacao.py',
+          'info_sessao.py']   # o último grava Tabelas/sessao.txt (versões do Python e dos pacotes)
 
 parser = argparse.ArgumentParser(description="Executa todos os scripts do trabalho na ordem correta.")
 parser.add_argument('--converter', action='store_true', help="converte antes os CSVs do DETRAN-SP para parquet")

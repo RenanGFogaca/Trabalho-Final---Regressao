@@ -2,7 +2,7 @@
 \centering
 \caption{Testes dos termos de mês na NB2 (treino): TRV e Wald com EP agrupados por município. A série tem um único ano, então os efeitos de mês não separam sazonalidade de choques do próprio mês.}
 \label{tab:sazonalidade_testes}
-\small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lrrrrr}
 \toprule
 Comparação & gl & TRV & Valor-$p$ & Wald agrup. & Valor-$p$ agrup. \\
@@ -11,5 +11,6 @@ Harmônicos $\times$ sem sazonalidade & 2 & 67,46 & $<$0,001 & 57,46 & $<$0,001 
 Efeitos fixos de mês $\times$ sem sazonalidade & 9 & 102,02 & $<$0,001 & 104,29 & $<$0,001 \\
 Efeitos fixos de mês $\times$ harmônicos & 7 & 34,56 & $<$0,001 & -- & -- \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}

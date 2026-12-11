@@ -1,0 +1,15 @@
+SESSÃO COMPUTACIONAL
+Data da execução: 2026-12-11 18:38
+Sistema: Windows 10 (AMD64)
+Python: 3.13.14 (CPython)
+
+Pacotes:
+  numpy        2.3.4
+  pandas       2.3.3
+  scipy        1.16.3
+  statsmodels  0.14.5
+  patsy        1.0.2
+  matplotlib   3.10.7
+  seaborn      0.13.2
+  pyarrow      26.0.0
+  requests     2.32.5

@@ -2,7 +2,7 @@
 \centering
 \caption{Curva de complexidade da NB2 segundo a ordem $K$ dos harmônicos ($K \leq 4$ com 10 meses de treino): erro no treino, na validação cruzada (média, DP) e no teste.}
 \label{tab:curva_complexidade}
-\small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{rrrrrrrr}
 \toprule
 \multicolumn{2}{c}{} & \multicolumn{3}{c}{$-$Log-veross. média} & \multicolumn{3}{c}{RMSE da taxa} \\
@@ -14,5 +14,6 @@ $K$ & Parâm. sazonais & Treino & Validação cruzada & Teste & Treino & Valida�
 3 & 6 & 4,7468 & 4,8295 (0,3397) & 4,7892 & 25,11 & 25,41 (4,13) & 26,94 \\
 4 & 8 & 4,7465 & 4,8294 (0,3397) & 4,8666 & 25,10 & 25,41 (4,13) & 28,26 \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}

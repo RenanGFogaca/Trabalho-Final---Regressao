@@ -2,7 +2,7 @@
 \centering
 \caption{Efeitos das proporções (IRR em relação à mediana, IC 95\% agrupado) na forma principal das proporções, com offset $\log N_i$ e com $\log N_i$ como covariável livre (treino).}
 \label{tab:exposicao_efeitos}
-\small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{llrrr}
 \toprule
 Proporção & Ponto & Valor & IRR, Offset log(N) & IRR, log(N) livre (principal) \\
@@ -23,5 +23,6 @@ Prop. motocicletas & Zero & 0,000 & 0,619 [0,556; 0,690] & 0,533 [0,469; 0,605] 
  & P75 & 0,625 & 0,930 [0,879; 0,984] & 0,947 [0,890; 1,009] \\
  & P90 & 0,757 & 0,959 [0,894; 1,027] & 0,958 [0,899; 1,020] \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}

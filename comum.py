@@ -219,17 +219,27 @@ def est_ep(estimativa, ep, casas=4):
 # EXPORTAÇÃO DE TABELAS LATEX
 
 # Largura útil do texto em caracteres de \small. Hipótese: \textwidth de cerca de 16 cm (A4 com margens de 3 cm e 2 cm, como no padrão ABNT). Ajuste aqui se o documento usar outra largura.
-LARGURA_TEXTO_CARACTERES = 100
+LARGURA_TEXTO_CARACTERES = 85   # calibrado para não estourar a margem com \small (16 cm de \textwidth)
 
 
 def escapar_texto(texto):
     """Escapa _, % e & fora do modo matemático (o que está entre $...$ fica intacto)."""
     if not isinstance(texto, str):
         return texto
+    # Argumentos de \ref, \label, \eqref e \cite são rótulos, não texto: escapar o _ neles quebra a compilação
+    # ("Missing \endcsname"). Eles são protegidos antes do escape e devolvidos intactos depois.
+    rotulos = []
+
+    def proteger(m):
+        rotulos.append(m.group(0))
+        return f"\x00{len(rotulos) - 1}\x00"
+
+    texto = re.sub(r'\\(?:ref|label|eqref|autoref|cite[pt]?)\{[^}]*\}', proteger, texto)
     partes = re.split(r'(?<!\\)\$', texto)
     for i in range(0, len(partes), 2):   # partes pares estão fora do modo matemático
         partes[i] = re.sub(r'(?<!\\)([_%&#])', r'\\\1', partes[i])
-    return '$'.join(partes)
+    texto = '$'.join(partes)
+    return re.sub(r'\x00(\d+)\x00', lambda m: rotulos[int(m.group(1))], texto)
 
 
 def largura_visivel(texto):

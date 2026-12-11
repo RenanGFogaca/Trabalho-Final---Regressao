@@ -1,114 +1,337 @@
-# Pipeline de dados e modelagem de multas de trânsito em São Paulo (DETRAN-SP + IBGE)
+# Taxa de infrações de trânsito nos municípios paulistas: MLG para dados de contagem
 
-Pipeline em Python que coleta, integra, valida e modela **12 meses de multas de trânsito lavradas nos 645 municípios do estado de São Paulo** (nov/2025 a out/2026). Os dados públicos do DETRAN-SP são cruzados com dados do Censo 2022 e da divisão regional do IBGE, obtidos por API, e o resultado alimenta um modelo de regressão (Binomial Negativa) que explica e prevê a taxa de multas por município e mês.
+Código, dados e resultados do trabalho final da disciplina **SME0823 – Modelos de Regressão e Aprendizado
+Supervisionado II** (ICMC/USP, 2º semestre de 2026, Prof. Dr. Vicente G. Cancho).
 
-O projeto foi desenvolvido como trabalho final da disciplina de Modelos de Regressão do Bacharelado em Estatística e Ciência de Dados da USP.
+**Autor:** Renan Gabriel Fogaça
 
-![Taxa de multas por mesorregião, por município-mês e taxa estadual ao longo do tempo](Imagens/fig4_espaco_tempo.png)
+**Artigo:** *Modelagem da Taxa de Infrações de Trânsito nos Municípios Paulistas: Uma Abordagem via Modelos
+Lineares Generalizados para Dados de Contagem* (`main.tex`, `main.pdf`).
 
-## Em números
+Todas as tabelas (`Tabelas/`) e figuras (`Imagens/`) do artigo são geradas pelos scripts deste repositório.
 
-| | |
-|---|---|
-| Arquivos de origem (DETRAN-SP) | 12 arquivos mensais, 330.124 linhas |
-| Multas processadas | 3.004.091 |
-| Municípios | 645 (todos os municípios de SP) |
-| Grade município × mês | 7.740 células, sendo 7.477 com registro e 263 sem nenhuma multa |
-| Partição temporal | treino nov/2025 a ago/2026 (6.220 obs.) · teste set e out/2026 (1.257 obs.) |
-| Etapas do pipeline | 6 scripts orquestrados por um único comando |
+---
 
-## Arquitetura do pipeline
+## Sumário
 
-```mermaid
-flowchart LR
-    A["CSVs mensais<br/>DETRAN-SP"] -->|Conversao_CSV.py| B["Parquet<br/>schema fixo, zstd"]
-    C["APIs REST do IBGE<br/>população e regiões"] -->|cache local| D["ibge_municipios.parquet"]
-    B --> E["Processamento.py<br/>padronização, agregação,<br/>integração e validação"]
-    D --> E
-    E --> F["df_final.parquet<br/>df_painel_completo.parquet"]
-    E --> Q["Relatórios de qualidade<br/>celulas_ausentes.csv<br/>resumo_dados.txt"]
-    F --> G["EDA.py<br/>treino / teste"]
-    G --> H["Graf_Tabela.py<br/>figuras e tabelas"]
-    G --> I["Modelagem.py<br/>MLGs"]
-    I --> J["Diagnostico.py"]
-    I --> K["avaliacao.py<br/>teste e validação cruzada"]
+1. [Pergunta de pesquisa e modelo](#1-pergunta-de-pesquisa-e-modelo)
+2. [Origem dos dados](#2-origem-dos-dados)
+3. [Estrutura do repositório](#3-estrutura-do-repositório)
+4. [Ambiente computacional](#4-ambiente-computacional)
+5. [Como reproduzir](#5-como-reproduzir)
+6. [Correspondência entre scripts, tabelas e figuras](#6-correspondência-entre-scripts-tabelas-e-figuras)
+7. [Decisões de reprodutibilidade](#7-decisões-de-reprodutibilidade)
+8. [Compilação do artigo](#8-compilação-do-artigo)
+
+---
+
+## 1. Pergunta de pesquisa e modelo
+
+> Quais fatores associados à composição do tráfego municipal (como tráfego externo e de veículos pesados) e à
+> escala demográfica explicam a variabilidade da taxa de autuações de trânsito nos municípios do estado de
+> São Paulo, e como essa variabilidade se comporta ao longo do tempo?
+
+* **Unidade de análise:** município paulista × mês (645 municípios, novembro/2025 a outubro/2026).
+* **Resposta:** número de multas lavradas no município-mês (contagem; 7.477 município-meses com ao menos uma
+  multa).
+* **Preditoras:** proporções das multas do município-mês aplicadas a veículos com placa de outra UF, a
+  utilitários/pesados e a motocicletas; mesorregião do IBGE; termos sazonais.
+* **Exposição:** população residente (Censo 2022), com `log(N)` como covariável (elasticidade estimada) ou como
+  *offset*.
+* **Modelo principal:** Binomial Negativa NB2 com ligação log, splines cúbicas restritas e indicadoras de
+  proporção nula nas proporções, efeitos fixos de mesorregião e erros padrão agrupados por município.
+* **Comparações:** Poisson, quase-Poisson, NB1, NB-P, ligação canônica, *offset* × `log(N)` livre, formas
+  funcionais, termos de mês, GEE.
+* **Validação:** partição temporal (treino: nov/2025 a ago/2026; teste: set e out/2026) e validação cruzada
+  10-fold repetida 5 vezes por grupos de municípios no treino.
+
+---
+
+## 2. Origem dos dados
+
+| Fonte | Conteúdo | Obtenção | Arquivo no repositório |
+|---|---|---|---|
+| DETRAN-SP, Portal de Dados Abertos: base de **infrações lavradas** | Uma linha por município × infração × UF da placa × tipo de veículo × mês, com a quantidade de autuações (`QTDE`) | Download manual dos CSVs mensais (ver abaixo) | `Dados/multas_lavradas*.parquet` |
+| IBGE, API de agregados (tabela 4714, variável 93) | População residente do Censo 2022 por município de SP | Automática, em `Processamento.py` | `Dados/ibge_municipios.parquet` (cache) |
+| IBGE, API de localidades | Mesorregião e microrregião de cada município | Automática, em `Processamento.py` | `Dados/ibge_municipios.parquet` (cache) |
+
+**Endereço dos dados do DETRAN-SP:** `<URL da página de download no portal do DETRAN-SP>`
+**Licença de uso:** `<licença informada no portal>`
+
+Endereços das APIs do IBGE usadas por `Processamento.py`:
+
+```
+https://servicodados.ibge.gov.br/api/v3/agregados/4714/periodos/2022/variaveis/93?localidades=N6[N3[35]]
+https://servicodados.ibge.gov.br/api/v1/localidades/estados/35/municipios
 ```
 
-### 1. Ingestão
-- **DETRAN-SP:** `Conversao_CSV.py` converte os CSVs mensais de multas lavradas para Parquet com **tipos fixos por coluna**, para que todos os arquivos tenham o mesmo schema, e compressão zstd. Os CSVs brutos ficam fora do controle de versão (`.gitignore`); os Parquets gerados são versionados.
-- **IBGE:** `Processamento.py` consulta duas APIs REST, uma com a população do Censo 2022 e outra com as mesorregiões e microrregiões de cada município. A resposta é salva num **cache local em Parquet**, que é refeito automaticamente se faltar alguma coluna esperada ou quando se usa `--atualizar-ibge`.
+### Arquivos mensais do DETRAN-SP
 
-### 2. Transformação e integração
-- Padronização dos nomes de municípios entre as duas fontes: remoção de acentos, pontuação e sufixos de UF, além de um dicionário de grafias que diferem entre DETRAN e IBGE.
-- Classificação dos veículos em grupos (motocicletas, utilitários e pesados) e identificação de placas de outra UF.
-- Agregação no nível **município × mês**, a unidade de análise, com o total de multas e as proporções de cada grupo.
-- Junção com os dados do IBGE e criação das variáveis de exposição (log da população) e da taxa por 10 mil habitantes.
+Os CSVs originais não são versionados (`.gitignore`); o repositório guarda a conversão para *parquet* feita por
+`Conversao_CSV.py`, com os nomes atribuídos pelo navegador no download. Cada arquivo contém um único mês:
 
-### 3. Qualidade e confiabilidade dos dados
-- **Verificações automáticas (`assert`)** garantem que os 645 municípios de SP estão presentes após o cruzamento das bases e que toda observação agregada aparece no painel completo.
-- O terminal lista os nomes do DETRAN sem correspondência no IBGE e os municípios do IBGE sem nenhum registro no DETRAN.
-- A grade completa (645 municípios × 12 meses) identifica as **263 células sem registro**. O relatório `Tabelas/resumo_dados.txt` mostra a distribuição dessas células por mês e o porte dos municípios afetados, e `Tabelas/celulas_ausentes.csv` lista cada uma.
-- As contagens das categorias de veículo e de placas de outra UF são conferidas na saída, ponderadas pela quantidade de multas.
+| Arquivo | Mês | Multas (soma de `QTDE`) |
+|---|---|---:|
+| `multas_lavradas(11).parquet` | nov/2025 | 271.346 |
+| `multas_lavradas(10).parquet` | dez/2025 | 295.091 |
+| `multas_lavradas(9).parquet` | jan/2026 | 267.229 |
+| `multas_lavradas(8).parquet` | fev/2026 | 244.850 |
+| `multas_lavradas(7).parquet` | mar/2026 | 254.418 |
+| `multas_lavradas(5).parquet` | abr/2026 | 255.205 |
+| `multas_lavradas(4).parquet` | mai/2026 | 241.303 |
+| `multas_lavradas(3).parquet` | jun/2026 | 235.190 |
+| `multas_lavradas(6).parquet` | jul/2026 | 169.051 |
+| `multas_lavradas(2).parquet` | ago/2026 | 194.386 |
+| `multas_lavradas(1).parquet` | set/2026 | 266.906 |
+| `multas_lavradas.parquet` | out/2026 | 309.116 |
 
-### 4. Orquestração e reprodutibilidade
-- `executar_tudo.py` roda as etapas na ordem certa, **interrompe na primeira falha** com o código de erro e mostra o tempo de cada etapa e o total.
-- Caminhos relativos à pasta do projeto, configurações centralizadas em `comum.py` e semente aleatória fixa: o resultado é o mesmo em qualquer máquina que clonar o repositório.
-- Cada script registra as decisões de método em `Tabelas/notas_metodos.txt`, um bloco por etapa, para que a documentação acompanhe o código.
+Colunas dos arquivos brutos: `ID_MUNICIPIO`, `NOME_MUNICIPIO`, `CODIGO_INFRACAO`, `DESCRICAO_INFRACAO`,
+`UF_PLACA_VEICULO`, `TIPO_VEICULO`, `CATEGORIA_VEICULO`, `QTDE`, `MES`, `ANO`.
 
-## Modelagem e resultados
+> A base registra **autuações lavradas** (pagas ou não), e não multas pagas. A resposta mede, portanto, a
+> atividade de autuação registrada no município.
 
-O modelo principal é uma **Binomial Negativa (NB2) com ligação log**. A população entra como covariável, e as proporções de multas em placas de outra UF, em utilitários/pesados e em motocicletas entram como splines cúbicas restritas. O modelo inclui ainda efeitos de mesorregião e erros-padrão agrupados por município. Ele foi comparado com Poisson, quase-Poisson, NB1, ligação canônica e especificações com sazonalidade, por AIC/BIC, validação cruzada 10-fold repetida 5 vezes e desempenho na base de teste.
+### Bases derivadas (geradas pelos scripts e versionadas)
 
-| Base de teste (set e out/2026) | RMSE da taxa por 10 mil hab. | Cobertura do intervalo de predição de 95% |
+| Arquivo | Linhas | Conteúdo |
+|---|---:|---|
+| `Dados/df_detran.parquet` | 330.124 | Base bruta concatenada, com nomes normalizados e indicadores por registro |
+| `Dados/df_final.parquet` | 7.477 | Painel Município × Mês com Y ≥ 1: base de modelagem |
+| `Dados/df_painel_completo.parquet` | 7.740 | Grade completa 645 × 12, com Y = 0 nas 263 células sem registro |
+| `Dados/df_treino.parquet` | 6.220 | Treino (nov/2025 a ago/2026) |
+| `Dados/df_teste.parquet` | 1.257 | Teste (set e out/2026) |
+| `Dados/ibge_municipios.parquet` | 645 | População, mesorregião e microrregião (cache das APIs do IBGE) |
+
+Variáveis da base de modelagem (`df_final`):
+
+| Variável | Papel | Descrição |
 |---|---|---|
-| Poisson | 32,2 | 30,7% |
-| Binomial Negativa (NB2), modelo principal | **25,9** | **96,3%** |
+| `TOTAL_MULTAS` | Resposta (Y) | Total de multas lavradas no município-mês (soma de `QTDE`) |
+| `POPULACAO`, `LOG_POP` | Exposição (N) | População residente (Censo 2022) e seu logaritmo |
+| `PROP_OUTRA_UF` | Preditora | Fração das multas aplicadas a veículos com placa de outra UF |
+| `PROP_UTILITARIOS` | Preditora | Fração das multas aplicadas a utilitários, caminhonetes, caminhões, ônibus, tratores e reboques |
+| `PROP_MOTOS` | Preditora | Fração das multas aplicadas a motocicletas, motonetas, ciclomotores, triciclos e *side cars* |
+| `MESORREGIAO` | Preditora | Mesorregião do IBGE (15 níveis; referência: Araçatuba) |
+| `MICRORREGIAO` | Auxiliar | Microrregião do IBGE (estratificação da validação cruzada e análise de granularidade) |
+| `ANO`, `MES` | Temporal | Período do painel |
+| `TAXA_MULTAS_10K` | Descritiva | Multas por 10 mil habitantes |
 
-Os dados são superdispersos: a razão de Pearson do Poisson preliminar é 92,9. Por isso a Poisson subestima a incerteza, e a NB2 entrega intervalos de predição com a cobertura esperada. O número de multas cresce menos que proporcionalmente à população (elasticidade de 0,78, IC 95% de 0,67 a 0,90). As tabelas completas estão em `Tabelas/` e as 22 figuras em `Imagens/`.
+---
 
-## Como executar
+## 3. Estrutura do repositório
 
-Requer Python 3.13 (versões das bibliotecas em `requirements.txt`).
+```
+.
+├── README.md
+├── requirements.txt          versões dos pacotes Python usados
+├── executar_tudo.py          executa o pipeline completo na ordem correta
+├── comum.py                  caminhos, paleta, rótulos e exportação de tabelas LaTeX (módulo compartilhado)
+├── Conversao_CSV.py          (opcional) CSVs do DETRAN-SP -> parquet
+├── Processamento.py          agregação município-mês, proporções e integração com o IBGE
+├── EDA.py                    partição treino/teste, VIF, superdispersão, Kruskal-Wallis
+├── Graf_Tabela.py            tabelas descritivas e figuras 1 a 5
+├── Modelagem.py              ajuste dos modelos, testes, forma funcional, exposição, GEE, sensibilidade
+├── Diagnostico.py            resíduos, envelope, alavancagem e influência
+├── avaliacao.py              teste, validação cruzada, curvas de complexidade e viés-variância
+├── info_sessao.py            grava as versões do Python e dos pacotes em Tabelas/sessao.txt
+├── main.tex, referencias.bib, main.pdf   artigo
+├── Dados/                    dados de entrada (parquet) e bases derivadas
+├── Tabelas/                  tabelas .tex e resumos .txt/.csv gerados
+└── Imagens/                  figuras .png geradas (300 dpi)
+```
+
+---
+
+## 4. Ambiente computacional
+
+Os resultados do artigo foram gerados com **Python 3.13.14** e as versões fixadas em `requirements.txt`:
+
+| Pacote | Versão |
+|---|---|
+| pandas | 2.3.3 |
+| numpy | 2.3.4 |
+| scipy | 1.16.3 |
+| statsmodels | 0.14.5 |
+| patsy | 1.0.2 |
+| matplotlib | 3.10.7 |
+| seaborn | 0.13.2 |
+| pyarrow | 26.0.0 |
+| requests | 2.32.5 |
+
+Ao final de cada execução completa, `info_sessao.py` grava em `Tabelas/sessao.txt` o sistema operacional, a
+versão do Python e as versões efetivamente instaladas.
+
+---
+
+## 5. Como reproduzir
 
 ```bash
 git clone https://github.com/RenanGFogaca/Trabalho-Final---Regressao.git
 cd Trabalho-Final---Regressao
+
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-python executar_tudo.py                    # pipeline completo a partir dos Parquets versionados
-python executar_tudo.py --converter        # reconverte antes os CSVs do DETRAN-SP salvos em Dados/
-python executar_tudo.py --atualizar-ibge   # força nova consulta às APIs do IBGE
+python executar_tudo.py
 ```
 
-Cada etapa também pode ser executada isoladamente, na ordem: `Processamento.py`, `EDA.py`, `Graf_Tabela.py`, `Modelagem.py`, `Diagnostico.py`, `avaliacao.py`.
+O `executar_tudo.py` roda as etapas abaixo, nesta ordem, e para no primeiro erro:
 
-## Estrutura do repositório
+| Etapa | Script | Entrada | Saída principal |
+|---|---|---|---|
+| 0 (opcional) | `Conversao_CSV.py` | `Dados/multas_lavradas*.csv` | `Dados/multas_lavradas*.parquet` |
+| 1 | `Processamento.py` | parquets do DETRAN-SP e APIs do IBGE (ou cache) | `df_detran`, `df_final`, `df_painel_completo` |
+| 2 | `EDA.py` | `df_final` | `df_treino`, `df_teste`, VIF, teste de superdispersão |
+| 3 | `Graf_Tabela.py` | `df_final`, treino, painel completo | figuras 1 a 5 e tabelas descritivas |
+| 4 | `Modelagem.py` | treino | ajustes, testes e tabelas de coeficientes |
+| 5 | `Diagnostico.py` | treino | diagnóstico de resíduos e influência |
+| 6 | `avaliacao.py` | treino e teste | avaliação preditiva e viés-variância |
+| 7 | `info_sessao.py` | — | `Tabelas/sessao.txt` |
 
+Opções:
+
+```bash
+python executar_tudo.py --converter        # converte antes os CSVs do DETRAN-SP (exige os CSVs em Dados/)
+python executar_tudo.py --atualizar-ibge   # consulta de novo as APIs do IBGE em vez de usar o cache
 ```
-├── Dados/               Parquets de origem (DETRAN-SP), cache do IBGE e bases processadas
-├── Imagens/             Figuras geradas (PNG, 300 dpi)
-├── Tabelas/             Tabelas LaTeX, relatórios de qualidade e notas de método
-├── Conversao_CSV.py     CSV → Parquet com schema fixo
-├── Processamento.py     Ingestão, integração com o IBGE, agregação e validação
-├── EDA.py               Partição treino/teste, VIF, superdispersão, Kruskal-Wallis
-├── Graf_Tabela.py       Figuras e tabelas descritivas
-├── Modelagem.py         Ajuste e comparação dos modelos
-├── Diagnostico.py       Resíduos, envelope simulado, alavancagem e influência
-├── avaliacao.py         Base de teste, validação cruzada e viés-variância
-├── comum.py             Caminhos, estilo dos gráficos e funções compartilhadas
-├── executar_tudo.py     Orquestrador do pipeline
-└── requirements.txt
+
+Como os *parquets* do DETRAN-SP e o cache do IBGE estão versionados, o pipeline roda sem acesso à internet e
+sem baixar nenhum arquivo. Para partir dos dados originais, baixe os CSVs mensais do portal do DETRAN-SP, salve-os
+em `Dados/` com nomes `multas_lavradas*.csv` e use `--converter`.
+
+Cada script também pode ser rodado isoladamente, desde que os anteriores já tenham sido executados
+(por exemplo, `python Diagnostico.py` depois de `EDA.py`).
+
+**Tempo de execução:** cerca de 37 minutos em uma máquina com 2 núcleos (Processamento, EDA e Graf_Tabela:
+segundos; Modelagem: 40 s; Diagnostico: 1,3 min; avaliacao: 35 min). A validação cruzada (50 ajustes de cada
+modelo) e os *bootstraps* paramétricos (200 réplicas em cada eixo) de `avaliacao.py` respondem por quase todo o
+tempo.
+
+**Verificação:** uma execução completa a partir de um clone limpo, com as versões de `requirements.txt`,
+reproduziu as tabelas do repositório; as únicas diferenças são da ordem da 4ª casa decimal (arredondamento de
+ponto flutuante) e nos erros padrão do modelo truncado em zero (3ª e 4ª casas).
+
+---
+
+## 6. Correspondência entre scripts, tabelas e figuras
+
+Numeração conforme o artigo (tabelas e figuras com letra estão nos apêndices A e B).
+
+### Figuras (`Imagens/`)
+
+| Arquivo | Script | Artigo |
+|---|---|---|
+| `fig1_distribuicao_resposta.png` | `Graf_Tabela.py` | Figura B.3 |
+| `fig2_offset_justificativa.png` | `Graf_Tabela.py` | Figura 1 |
+| `fig3_relacoes_bivariadas.png` | `Graf_Tabela.py` | Figura B.1 |
+| `fig4_espaco_tempo.png` | `Graf_Tabela.py` | Figura B.4 |
+| `fig5_matriz_correlacao.png` | `Graf_Tabela.py` | Figura B.5 |
+| `fig6_sazonalidade.png` | `Modelagem.py` | Figura 3 |
+| `fig7_cv_metricas.png` | `avaliacao.py` | Figura B.2 |
+| `fig8_cv_observado_previsto.png` | `avaliacao.py` | Figura B.12 |
+| `fig9_cv_sazonalidade.png` | `avaliacao.py` | Figura B.11 |
+| `fig10_coeficientes_sazonalidade.png` | `Modelagem.py` | Figura B.9 |
+| `fig10b_mesorregioes.png` | `Modelagem.py` | Figura B.8 |
+| `fig11_residuos_mes.png` | `avaliacao.py` | Figura B.10 |
+| `fig12_curva_complexidade.png` | `avaliacao.py` | Figura B.13 |
+| `fig13_vies_variancia.png` | `avaliacao.py` | Figura 5 |
+| `fig14_diagnostico_residuos.png` | `Diagnostico.py` | Figura 4 |
+| `fig15_envelope_meio_normal.png` | `Diagnostico.py` | Figura B.14 |
+| `fig16_influencia.png` | `Diagnostico.py` | Figura B.15 |
+| `fig17_forma_funcional.png` | `Modelagem.py` | Figura 2 |
+| `fig18_media_variancia.png` | `Modelagem.py` | Figura B.6 |
+| `fig19_influencia_municipios.png` | `Diagnostico.py` | Figura B.16 |
+| `fig20_granularidade.png` | `avaliacao.py` | Figura 6 |
+| `fig21_exposicao.png` | `Modelagem.py` | Figura B.7 |
+
+### Tabelas (`Tabelas/`)
+
+| Arquivo | Script | Artigo |
+|---|---|---|
+| `variaveis.tex` | (escrita à mão) | Tabela 1 |
+| `tabela_descritiva.tex` | `Graf_Tabela.py` | Tabela 2 |
+| `tabela_comparacao_modelos.tex` | `Modelagem.py` | Tabela 3 |
+| `tabela_forma_funcional.tex` | `Modelagem.py` | Tabela 4 |
+| `tabela_efeitos_proporcoes.tex` | `Modelagem.py` | Tabela 5 |
+| `tabela_diagnostico_resumo.tex` | `Diagnostico.py` | Tabela 6 |
+| `tabela_cv_verossimilhanca.tex` | `avaliacao.py` | Tabela 7 |
+| `tabela_selecao_covariaveis.tex` | `Modelagem.py` | Tabela A.1 |
+| `tabela_cv_previsao.tex` | `avaliacao.py` | Tabela A.2 |
+| `tabela_vies_variancia.tex` | `avaliacao.py` | Tabela A.3 |
+| `tabela_coeficientes_nb.tex` | `Modelagem.py` | Tabela A.4 |
+| `tabela_sazonalidade_ajuste.tex` | `Modelagem.py` | Tabela A.5 |
+| `tabela_efeitos_mes.tex` | `Modelagem.py` | Tabela A.6 |
+| `tabela_comparacao_teste.tex` | `avaliacao.py` | Tabela A.7 |
+| `tabela_covariaveis_avaliacao.tex` | `avaliacao.py` | Tabela A.8 |
+| `tabela_granularidade.tex` | `avaliacao.py` | Tabela A.9 |
+| `tabela_totais_mensais.tex` | `Graf_Tabela.py` | Tabela A.10 |
+| `tabela_vif.tex` | `EDA.py` | Tabela A.11 |
+| `tabela_superdispersao.tex` | `Graf_Tabela.py` | Tabela A.12 |
+| `tabela_ajuste_nb.tex` | `Modelagem.py` | Tabela A.13 |
+| `tabela_funcao_variancia.tex` | `Modelagem.py` | Tabela A.14 |
+| `tabela_comparacao_ligacao.tex` | `Modelagem.py` | Tabela A.15 |
+| `tabela_coeficientes_comparacao.tex` | `Modelagem.py` | Tabela A.16 |
+| `tabela_forma_funcional_termos.tex` | `Modelagem.py` | Tabela A.17 |
+| `tabela_exposicao.tex` | `Modelagem.py` | Tabela A.18 |
+| `tabela_exposicao_avaliacao.tex` | `avaliacao.py` | Tabela A.19 |
+| `tabela_exposicao_efeitos.tex` | `Modelagem.py` | Tabela A.20 |
+| `tabela_testes_especificacao.tex` | `Modelagem.py` | Tabela A.21 |
+| `tabela_sazonalidade_testes.tex` | `Modelagem.py` | Tabela A.22 |
+| `tabela_sazonalidade_cv.tex` | `avaliacao.py` | Tabela A.23 |
+| `tabela_sazonalidade_teste.tex` | `avaliacao.py` | Tabela A.24 |
+| `tabela_coeficientes_sazonalidade.tex` | `Modelagem.py` | Tabela A.25 |
+| `tabela_envelope.tex` | `Diagnostico.py` | Tabela A.26 |
+| `tabela_dependencia_residuos.tex` | `Diagnostico.py` | Tabela A.27 |
+| `tabela_gee.tex` | `Modelagem.py` | Tabela A.28 |
+| `tabela_influentes.tex` | `Diagnostico.py` | Tabela A.29 |
+| `tabela_influencia_reajuste.tex` | `Diagnostico.py` | Tabela A.30 |
+| `tabela_curva_complexidade.tex` | `avaliacao.py` | Tabela A.31 |
+| `tabela_granularidade_vies_variancia.tex` | `avaliacao.py` | Tabela A.32 |
+| `tabela_sensibilidade_truncada.tex` | `Modelagem.py` | Tabela A.33 |
+| `tabela_sensibilidade_capital.tex` | `Modelagem.py` | Tabela A.34 |
+| `tabela_mecanismo_proporcoes.tex` | `Modelagem.py` | Tabela A.35 |
+| `tabela_mecanismo_coeficientes.tex` | `Modelagem.py` | Tabela A.36 |
+
+### Saídas em texto
+
+| Arquivo | Script | Conteúdo |
+|---|---|---|
+| `resumo_dados.txt`, `celulas_ausentes.csv` | `Processamento.py` | Município-meses sem registro (Y = 0) |
+| `teste_superdispersao.txt` | `EDA.py` | Pearson χ²/gl e teste de Cameron e Trivedi |
+| `fundamentacao_mlg.tex` | `EDA.py` | Texto da formulação do MLG |
+| `resumo_modelo_nb.txt` | `Modelagem.py` | Saídas completas dos ajustes (statsmodels) |
+| `resumo_avaliacao.txt`, `cv_resultados_folds.csv` | `avaliacao.py` | Métricas de teste e de cada fold da validação cruzada |
+| `notas_metodos.txt` | todos | Notas metodológicas de cada etapa, escritas pelos scripts |
+| `sessao.txt` | `info_sessao.py` | Versões do Python e dos pacotes |
+
+---
+
+## 7. Decisões de reprodutibilidade
+
+* **Semente:** `SEMENTE = 2026` (`comum.py`), usada na validação cruzada, nos resíduos quantílicos, no envelope e
+  nos *bootstraps*.
+* **Partição fixada antes da modelagem:** `EDA.py` grava `df_treino` e `df_teste` antes de qualquer teste; os
+  nós das splines são quantis do treino e são reutilizados em todos os ajustes e previsões.
+* **Teste usado uma única vez:** a base de teste não entra em nenhuma escolha de especificação.
+* **Validação cruzada por municípios:** cada fold contém municípios inteiros, estratificados por microrregião, e
+  as mesmas partições são usadas para todos os modelos (comparações pareadas).
+* **Caminhos relativos:** todos os caminhos partem da pasta do repositório (`comum.PASTA_BASE`).
+* **Notas automáticas:** os valores citados no texto do artigo podem ser conferidos em `Tabelas/notas_metodos.txt`
+  e nos arquivos `resumo_*.txt`, todos regravados a cada execução.
+
+---
+
+## 8. Compilação do artigo
+
+O artigo usa as tabelas de `Tabelas/`, as figuras de `Imagens/` e `referencias.bib`:
+
+```bash
+pdflatex main
+bibtex main
+pdflatex main
+pdflatex main
 ```
 
-## Tecnologias
-
-Python · Pandas · NumPy · PyArrow (Parquet) · Requests (APIs REST) · statsmodels · SciPy · patsy · Matplotlib · Seaborn
-
-## Fontes dos dados
-
-- **DETRAN-SP:** base pública de multas lavradas, por município, infração, UF da placa e tipo de veículo.
-- **IBGE:** população residente do Censo 2022 (API de agregados, tabela 4714) e divisão regional dos municípios (API de localidades).
-
-## Autor
-
-**Renan Gabriel Fogaça** · [LinkedIn](https://www.linkedin.com/in/renangabriel-fogaca-365760186) · renangabriel.f@gmail.com
+Pacotes LaTeX necessários: `babel` (opção `brazilian`), `natbib`, `booktabs`, `tabularx`, `ragged2e`,
+`placeins`, `caption`, `hyperref` e `microtype`.
